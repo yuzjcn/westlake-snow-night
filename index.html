@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>西湖雪夜·点灯 — HD-2D 浏览器小游戏</title>
-<meta name="description" content="雪夜西湖，提灯而行。走遍断桥、雷峰塔、苏堤，点亮西湖十景与两盏新灯。浏览器即玩，手机电脑都能玩。">
+<title>西湖雪夜·点灯 v3 — HD-2D 浏览器小游戏</title>
+<meta name="description" content="给外地人做的一个线上逛西湖：雪夜提灯走遍西湖十景、岳王庙、孤山、湖心亭，点亮十二盏灯。浏览器即玩，手机电脑都能玩。">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{width:100%;height:100%;overflow:hidden;background:#081426;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#f3ead8}
@@ -45,6 +45,9 @@
   #toast.show{opacity:1;transform:translate(-50%,0)}
   #toast .name{font-size:clamp(26px,6vw,40px);letter-spacing:8px;color:#fff3da;text-shadow:0 0 22px rgba(255,170,60,.85),0 2px 8px rgba(0,0,0,.7)}
   #toast .line{margin-top:8px;font-size:clamp(13px,3.4vw,16px);color:#ffe2b0;letter-spacing:2px;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+  #toast .intro{margin:10px auto 0;max-width:480px;font-size:13px;line-height:1.8;color:#d7e6f5;letter-spacing:1px;
+    background:rgba(10,24,44,.62);border:1px solid rgba(255,196,110,.32);border-radius:12px;padding:8px 14px;
+    text-shadow:0 1px 4px rgba(0,0,0,.8);backdrop-filter:blur(4px)}
   #dialogue{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:13;
     width:min(92vw,620px);background:linear-gradient(165deg,rgba(12,28,50,.94),rgba(12,28,50,.86));
     border:1px solid rgba(255,196,110,.5);border-radius:16px;padding:16px 20px 13px;display:none;cursor:pointer;
@@ -101,7 +104,7 @@
 
 <div id="hud">
   <h1 class="serif">西湖雪夜 · 点灯</h1>
-  <div class="sub">WEST LAKE · SNOWY NIGHT</div>
+  <div class="sub">WEST LAKE · SNOWY NIGHT · v3</div>
   <div class="row"><span>🏮 <span id="lampCount">0 / 12</span></span><span>⏱ <span id="timer">00:00</span></span></div>
   <div id="objective">提灯走遍西湖，点亮十二盏灯。金色箭头指向最近一盏未亮的灯。</div>
 </div>
@@ -110,10 +113,10 @@
   <canvas id="minimap" width="312" height="208"></canvas>
   <button class="hudBtn" id="listBtn">十二景灯单</button>
 </div>
-<div id="checklist"><h3 class="serif">灯 单</h3><ul id="checkUl"></ul></div>
+<div id="checklist"><h3 class="serif">灯 单</h3><ul id="checkUl"></ul><div id="landmarkCount" style="margin-top:8px;font-size:12px;color:#b9a8e8;letter-spacing:1px">地标故事 0 / 9</div><div id="stampCount" style="margin-top:3px;font-size:12px;color:#ffb9c8;letter-spacing:1px">集章 0 / 25</div></div>
 
 <div id="prompt"></div>
-<div id="toast"><div class="name serif"></div><div class="line"></div></div>
+<div id="toast"><div class="name serif"></div><div class="line"></div><div class="intro"></div></div>
 
 <div id="dialogue">
   <div class="who serif"></div>
@@ -130,10 +133,11 @@
     <h2 class="serif">西湖雪夜·点灯</h2>
     <p class="poem">雪落断桥，灯起苏堤。<br>今夜的西湖，等你一盏一盏点亮。</p>
     <div class="how">
-      🏮 <b>目标</b>：走遍断桥、雷峰塔、苏堤、荷花池……点亮 <b>12 盏</b>景点灯<br>
+      🏮 <b>目标</b>：走遍西湖十景，点亮 <b>12 盏</b>景点灯；岳王庙、孤山、湖心亭等 <b>9 处地标</b>可驻足听故事<br>
       ⌨️ <b>电脑</b>：WASD / 方向键移动，E 点灯与对话，Shift 疾行<br>
       📱 <b>手机</b>：左下摇杆移动，右下按钮点灯与对话<br>
-      💬 路上会遇见船夫、卖桂花糕的阿婆和守塔人，听听他们的话
+      💬 路上会遇见船夫、卖桂花糕的阿婆和守塔人；断桥边还有一位白衣女子——雪夜借伞，记得还<br>
+      🔖 西线藏着乌龟潭小众支线，集章册共 25 枚（12 灯 + 9 地标 + 4 隐藏）
     </div>
     <button class="bigBtn" id="startBtn">提 灯 出 发</button>
   </div>
@@ -196,7 +200,12 @@ const fmtTime = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(
 const SUDI = [[1010, 300], [960, 540], [975, 800], [945, 1060], [1000, 1330]];   // 苏堤
 const BAI  = [[2080, 430], [1750, 465], [1450, 495], [1180, 450], [1010, 360]]; // 白堤
 const ISLE_PATH = [[968, 905], [1100, 932], [1240, 948]];                       // 通往三潭小岛
+const HUXIN_PATH = [[975, 800], [1080, 748], [1175, 738], [1250, 732]];         // 踏雪汀步：阮公墩→湖心亭
+const HUXIN = { x: 1250, y: 725, r: 74 };                                      // 湖心亭小岛
+const RUANGONG = { x: 1080, y: 742, r: 52 };                                   // 阮公墩
 const DOCK = { x: 1562, y: 468, w: 76, h: 118 };                               // 船埠
+const WUGUI = [[742, 316], [600, 420], [470, 560], [400, 720], [430, 880]];    // 乌龟潭支线:曲院→茅家埠→水杉栈道(小众线)
+const WUGUI_POND = { x: 330, y: 760, rx: 150, ry: 210 };                       // 乌龟潭水面(不可走,栈道绕行)
 const ISLAND = { x: 1250, y: 950, r: 122 };
 
 function inLake(x, y, pad = 0) {
@@ -206,28 +215,54 @@ function inLake(x, y, pad = 0) {
 function walkable(x, y) {
   if (x < 46 || x > W - 46 || y < 60 || y > H - 46) return false;
   if (dist(x, y, ISLAND.x, ISLAND.y) < ISLAND.r) return true;
+  if (dist(x, y, HUXIN.x, HUXIN.y) < HUXIN.r) return true;
+  if (dist(x, y, RUANGONG.x, RUANGONG.y) < RUANGONG.r) return true;
   if (x > DOCK.x && x < DOCK.x + DOCK.w && y > DOCK.y && y < DOCK.y + DOCK.h) return true;
-  if (distToPath(x, y, SUDI) < 46 || distToPath(x, y, BAI) < 40 || distToPath(x, y, ISLE_PATH) < 30) return true;
+  if (distToPath(x, y, SUDI) < 46 || distToPath(x, y, BAI) < 40 || distToPath(x, y, ISLE_PATH) < 30 || distToPath(x, y, HUXIN_PATH) < 26 || distToPath(x, y, WUGUI) < 34) return true;
+  { const dx=(x-WUGUI_POND.x)/WUGUI_POND.rx, dy=(y-WUGUI_POND.y)/WUGUI_POND.ry; if (dx*dx+dy*dy<1) return false; }
   return !inLake(x, y, -14);           // 岸边留一圈浅滩可走
 }
 
 /* ---------- 十二盏灯 ---------- */
 const SPOTS = [
-  { name: "断桥残雪", x: 1720, y: 428, line: "桥面雪未化，桥下水先知春。" },
-  { name: "雷峰夕照", x: 712,  y: 1308, line: "塔影沉湖，最后一抹光留给雪。" },
-  { name: "苏堤春晓", x: 1018, y: 742, line: "六桥烟柳，雪里先醒一枝。" },
-  { name: "曲院风荷", x: 742,  y: 316, line: "残荷听雪，池面浮着月光。" },
-  { name: "平湖秋月", x: 1186, y: 318, line: "湖天一色，月亮落在雪上。" },
-  { name: "花港观鱼", x: 848,  y: 1248, line: "红鱼潜底，灯影替它游。" },
-  { name: "柳浪闻莺", x: 1768, y: 1212, line: "柳枝垂雪，莺声藏在灯里。" },
-  { name: "三潭印月", x: 1250, y: 918, line: "三潭点烛，一湖碎银。" },
-  { name: "南屏晚钟", x: 1096, y: 1386, line: "钟声过雪，惊起一湖静。" },
-  { name: "双峰插云", x: 428,  y: 512, line: "南北双峰，雪线齐眉。" },
-  { name: "宝石流霞", x: 2032, y: 316, line: "保俶塔下，霞光凝成灯。" },
-  { name: "满陇桂雨", x: 556,  y: 1064, line: "桂香未散，雪落满陇。" },
+  { name: "断桥残雪", x: 1720, y: 428, line: "桥面雪未化，桥下水先知春。",
+    poem: "「断桥桥不断，残雪雪未残」", intro: "西湖十景之首。雪后桥面阳面先化、阴面留白，远远看去桥像断了一截。白娘子与许仙的传说，也从这座桥开始。" },
+  { name: "雷峰夕照", x: 712,  y: 1308, line: "塔影沉湖，最后一抹光留给雪。",
+    poem: "「雷峰夕照映湖光，塔影沉沉入水长」", intro: "雷峰塔始建于五代吴越国，传说镇着白娘子。旧塔1924年倒塌，如今的塔是2002年在原址重建的，塔基还留着老砖。" },
+  { name: "苏堤春晓", x: 1018, y: 742, line: "六桥烟柳，雪里先醒一枝。",
+    poem: "「六桥烟柳晓风轻，苏堤春色最先行」", intro: "苏东坡任杭州知州时疏浚西湖，用挖出的淤泥筑成这条长堤，堤上六座桥。春天柳绿桃红，是西湖最早醒来的地方。" },
+  { name: "曲院风荷", x: 742,  y: 316, line: "残荷听雪，池面浮着月光。",
+    poem: "「曲院风荷香满湖，红衣翠盖映清波」", intro: "南宋时这里是官家酿酒作坊，荷香混着酒香。夏天满池荷花，冬天只剩残荷听雪，别有一番清瘦。" },
+  { name: "平湖秋月", x: 1186, y: 318, line: "湖天一色，月亮落在雪上。",
+    poem: "「平湖秋月水连天，月色溶溶照玉盘」", intro: "孤山南麓临湖的平台，湖面最开阔处。秋夜月亮升起，水天一色；雪夜里，月亮落在雪上也一样亮。" },
+  { name: "花港观鱼", x: 848,  y: 1248, line: "红鱼潜底，灯影替它游。",
+    poem: "「花港观鱼乐趣多，红鳞戏水映清波」", intro: "花家山下的一道港湾，池中养着上千条红鲤鱼。冬天鱼躲深水，灯影落下去，倒像一串红灯笼在游。" },
+  { name: "柳浪闻莺", x: 1768, y: 1212, line: "柳枝垂雪，莺声藏在灯里。",
+    poem: "「柳浪闻莺翠色深，黄莺啼处柳阴阴」", intro: "南宋御花园旧址，柳树成林。春日柳浪翻滚、黄莺啼鸣；雪夜柳枝垂雪，莺声都藏进灯里了。" },
+  { name: "三潭印月", x: 1250, y: 918, line: "三潭点烛，一湖碎银。",
+    poem: "「三潭印月夜朦胧，烛光月影共玲珑」", intro: "湖中三座石塔，塔身有五个小洞。中秋夜在塔里点上蜡烛，烛光、月光、湖光一起碎成满湖银子。人民币一元纸币背面就是它。" },
+  { name: "南屏晚钟", x: 1096, y: 1386, line: "钟声过雪，惊起一湖静。",
+    poem: "「南屏晚钟声悠远，净慈寺里暮云深」", intro: "净慈寺的铜钟重一万多斤，傍晚敲响，钟声在南屏山与湖面之间来回撞。济公当年就在这座寺里出家。" },
+  { name: "双峰插云", x: 428,  y: 512, line: "南北双峰，雪线齐眉。",
+    poem: "「双峰插云入碧霄，南北高峰相对遥」", intro: "南高峰与北高峰隔湖相对，雨后云雾缠腰，峰尖像插进云里。雪天两峰雪线齐眉，远远就能望见。" },
+  { name: "宝石流霞", x: 2032, y: 316, line: "保俶塔下，霞光凝成灯。",
+    poem: "「宝石流霞映碧天，保俶塔影入湖烟」", intro: "宝石山上岩石含铁，阳光下泛红光，像宝石一样。山顶保俶塔是吴越国钱弘俶进京时百姓为他祈福所建，杭州人叫它「保叔塔」。" },
+  { name: "满陇桂雨", x: 556,  y: 1064, line: "桂香未散，雪落满陇。",
+    poem: "「满陇桂雨香如海，金粟纷纷落满阶」", intro: "满觉陇村七千多株桂花树，中秋前后桂花如雨落下，香飘十里。雪落满陇时，桂香还藏在衣袖里。" },
 ];
 SPOTS.forEach(s => { s.lit = false; s.flick = rnd() * 10; });
 
+/* ---------- 隐藏集章点(小红书机位/小众线) ---------- */
+const STAMPS = [
+  { id:"wugui", name:"乌龟潭手摇船", x:430, y:880, got:false,
+    line:"水杉立在雪水里，野鸭把月亮踩碎又拼好。", intro:"小红书上的小众秘境:马家湾码头手划船进乌龟潭,避开断桥人潮。雪夜栈道尽头,只有水鸟和你。" },
+  { id:"changqiao", name:"长桥雷峰同框", x:1868, y:1330, got:false,
+    line:"长桥不长,塔影正好落进画框。", intro:"长桥公园是拍雷峰塔的经典机位,日落时塔与桥同框。雪夜没有日落,塔灯替夕阳值班。" },
+  { id:"bus1314", name:"1314路站牌", x:470, y:196, got:false,
+    line:"1314,一生一世,下一站灵隐。", intro:"去灵隐的1314路公交,被杭州人叫作爱情线。站牌积雪,末班车已经开走,故事留到明天。" },
+  { id:"umbrella", name:"断桥借伞", x:0, y:0, got:false,
+    line:"伞借出去了,雪就绕着人走。", intro:"白娘子与许仙断桥借伞的传说,今夜换你做主角。伞下雪花绕行,十二灯亮后去雷峰塔下还伞。" },
+];
 /* ---------- NPC ---------- */
 const NPCS = [
   { name: "老船夫 · 阿水伯", x: 1600, y: 548, coat: "#5b6e7d", hat: "#c9a86a", scarf: "#8a4b3a", met: false,
@@ -238,10 +273,53 @@ const NPCS = [
     lines: ["囡囡，吃块桂花糕再走。满陇桂雨那盏灯啊，年年都是我先闻到香，才看见光。",
             "花港的鱼冬天躲在深水里，你把灯点亮，它们就游到灯影底下来，像一串红灯笼。",
             "点完十二盏，记得回头看一眼——整个西湖，会像一碗热气腾腾的桂花汤圆。"] },
+  { name: "白衣女子", x: 1886, y: 486, coat: "#e9eef2", hat: "#dfe9f2", scarf: "#9fc6d8", met: false, lady: true,
+    lines: ["公子,雪下得这样大,你提一盏灯,要去哪里?"] },
   { name: "守塔人 · 沈师傅", x: 742, y: 1228, coat: "#3e5c50", hat: "#33475e", scarf: "#d99a4e", met: false,
     lines: ["雷峰塔我守了三十年。夕照没了，还有雪照，塔影落在湖里，一样好看。",
             "南屏晚钟那盏在南边山脚，钟声响的时候，雪会从松枝上簌簌往下掉。",
             "年轻人，灯不在多，在一盏一盏亲自走过去点。十二盏点完，这夜就是你的了。"] },
+];
+
+
+/* ---------- 九处地标（可驻足对话，集齐故事） ---------- */
+const LANDMARKS = [
+  { name: "岳王庙", x: 620, y: 238, kind: "temple", label: "岳王庙", met: false,
+    lines: ["岳王庙供的是岳飞。庙里那副对联写得硬气：「青山有幸埋忠骨，白铁无辜铸佞臣。」",
+            "岳飞墓就在庙后，墓前跪着秦桧等四人的铁像，跪了几百年。杭州人过年吃油条，传说吃的就是「油炸桧」。",
+            "雪夜里庙门前的灯还亮着。忠骨埋青山，灯火照人心。"] },
+  { name: "苏小小墓", x: 1035, y: 330, kind: "tomb", label: "苏小小墓", met: false,
+    lines: ["苏小小是南齐时钱塘名妓，传说她说「妾乘油壁车，郎骑青骢马」，死后葬在西泠桥畔。",
+            "墓亭的楹联是后人题的：「湖山此地曾埋玉，花月其人可铸金。」一座小墓，惹得历代文人来凭吊。",
+            "雪落在墓亭的瓦上，像一句没说完的话。"] },
+  { name: "孤山", x: 1330, y: 286, kind: "stele", label: "孤山", met: false,
+    lines: ["孤山是西湖里最大的岛，山不高，却住过林和靖——梅妻鹤子，二十年不进城。",
+            "山上还有西泠印社、浙江省博物馆。白居易、苏东坡都爱来这儿，诗里写了一遍又一遍。",
+            "雪夜孤山不孤，梅花正开，灯下看最有精神。"] },
+  { name: "宝石山 · 保俶塔", x: 2085, y: 300, kind: "stele", label: "保俶塔", met: false,
+    lines: ["保俶塔建于五代吴越国。钱弘俶去汴京朝见，百姓怕他回不来，建塔为他祈福，所以叫「保俶」，杭州话读成「保叔」。",
+            "塔身细长，像一支笔插在宝石山顶。爬到塔下，整个西湖和杭州城都在脚下。",
+            "雪夜塔尖那点光，是给夜归人留的。"] },
+  { name: "白堤", x: 1490, y: 452, kind: "stele", label: "白堤", met: false,
+    lines: ["白堤原叫白沙堤，白居易任杭州刺史时主持修筑。后来人纪念他，干脆叫白堤。",
+            "白居易写过：「最爱湖东行不足，绿杨阴里白沙堤。」一千多年过去，这条堤还是西湖最热闹的路。",
+            "雪夜白堤人少，脚印一串，正好慢慢走。"] },
+  { name: "湖心亭", x: 1250, y: 712, kind: "pavilion", label: "湖心亭", met: false,
+    lines: ["湖心亭在西湖正中央，明代就有了。张岱雪夜泛舟到此，写下《湖心亭看雪》：「雾凇沆砀，天与云与山与水，上下一白。」",
+            "他在亭里遇见两个金陵人，一起喝了三大杯。湖心亭的雪，要配热酒和知己。",
+            "你今夜提灯走到湖心，也算与古人同席了。"] },
+  { name: "阮公墩", x: 1080, y: 730, kind: "stele", label: "阮公墩", met: false,
+    lines: ["阮公墩是西湖三岛之一，清代巡抚阮元疏浚西湖时堆成的，百姓感念他，就叫阮公墩。",
+            "岛上竹木清幽，不像湖心亭热闹。懂西湖的人，爱来这里躲清静。",
+            "雪落竹叶，簌簌有声，是湖上最小的一场雪。"] },
+  { name: "长桥", x: 1800, y: 1270, kind: "bridge", label: "长桥", met: false,
+    lines: ["长桥不长，名气却大。传说梁山伯与祝英台十八相送，在这里来回走了十八里，依依不舍。",
+            "杭州有句老话：「断桥不断，长桥不长，孤山不孤。」三处地名，全是反着说的。",
+            "雪夜长桥，适合慢慢走，适合想一个人。"] },
+  { name: "钱王祠", x: 2060, y: 1240, kind: "temple", label: "钱王祠", met: false,
+    lines: ["钱王祠供的是吴越国王钱镠。五代乱世，他保境安民、修海塘、浚西湖，杭州能成「人间天堂」，他打了地基。",
+            "祠前那句「陌上花开，可缓缓归矣」，是钱镠写给王妃的信。铁汉柔情，传了一千年。",
+            "雪夜祠门灯暖，陌上花还没开，归人已经在路上了。"] },
 ];
 
 /* ---------- 障碍（简单碰撞） ---------- */
@@ -254,6 +332,7 @@ const OBSTACLES = [
 ];
 SPOTS.forEach(s => OBSTACLES.push({ x: s.x, y: s.y, r: 13 }));
 NPCS.forEach(n => OBSTACLES.push({ x: n.x, y: n.y, r: 17 }));
+LANDMARKS.forEach(l => OBSTACLES.push({ x: l.x, y: l.y, r: l.kind === "temple" ? 52 : 20 }));
 
 /* ---------- 植被与建筑（精模摆放） ---------- */
 const trees = [];
@@ -261,22 +340,35 @@ function nearAny(x, y, list, d) { return list.some(p => dist(x, y, p.x, p.y) < d
 for (let i = 0; i < 900 && trees.length < 165; i++) {
   const x = rr(70, W - 70), y = rr(110, H - 70);
   if (inLake(x, y, 26)) continue;
-  if (distToPath(x, y, SUDI) < 72 || distToPath(x, y, BAI) < 66) continue;
+  if (distToPath(x, y, SUDI) < 72 || distToPath(x, y, BAI) < 66 || distToPath(x, y, WUGUI) < 64) continue;
+  { const dx=(x-WUGUI_POND.x)/(WUGUI_POND.rx+30), dy=(y-WUGUI_POND.y)/(WUGUI_POND.ry+30); if (dx*dx+dy*dy<1) continue; }
   if (nearAny(x, y, SPOTS, 78) || nearAny(x, y, OBSTACLES, 66) || nearAny(x, y, trees, 54)) continue;
-  const kind = rnd() < 0.42 ? "pine" : rnd() < 0.55 ? "plum" : rnd() < 0.75 ? "willow" : "bamboo";
+  /* 湖岸是垂柳的地盘（间桃、梅），松柏竹只留给远离湖岸的山上 */
+  const q = Math.hypot((x - LAKE.x) / LAKE.rx, (y - LAKE.y) / LAKE.ry);
+  const roll = rnd();
+  const kind = q < 1.28
+    ? (roll < 0.72 ? "willow" : roll < 0.9 ? "peach" : "plum")
+    : (roll < 0.55 ? "pine" : roll < 0.75 ? "bamboo" : roll < 0.9 ? "plum" : "willow");
   trees.push({ x, y, kind, s: rr(0.8, 1.35), ph: rnd() * 9 });
   OBSTACLES.push({ x, y, r: 8 });
 }
-/* 苏堤 / 白堤两岸垂柳 */
-[SUDI, BAI].forEach(path => {
+/* 苏堤「一株桃花一株柳」两岸交错；白堤以垂柳为主、间植桃树 */
+[[SUDI, "sudi"], [BAI, "bai"]].forEach(([path, causeway]) => {
   for (let i = 0; i < path.length - 1; i++) {
     const [x1, y1] = path[i], [x2, y2] = path[i + 1];
-    const n = Math.floor(dist(x1, y1, x2, y2) / 118);
+    const n = Math.floor(dist(x1, y1, x2, y2) / 76);
     for (let j = 1; j <= n; j++) {
       const t = j / (n + 1), x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
-      const ang = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2, side = j % 2 ? 1 : -1;
-      trees.push({ x: x + Math.cos(ang) * 58 * side, y: y + Math.sin(ang) * 58 * side,
-                   kind: "willow", s: rr(0.85, 1.1), ph: rnd() * 9 });
+      const ang = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2;
+      [-1, 1].forEach(side => {
+        const tx = x + Math.cos(ang) * 56 * side, ty = y + Math.sin(ang) * 56 * side;
+        if (nearAny(tx, ty, SPOTS, 72)) return;
+        const peach = causeway === "sudi"
+          ? (j + (side > 0 ? 1 : 0)) % 2 === 0
+          : j % 3 === 0 && side > 0;
+        trees.push({ x: tx, y: ty, kind: peach ? "peach" : "willow",
+                     s: peach ? rr(0.78, 0.98) : rr(0.95, 1.2), ph: rnd() * 9 });
+      });
     }
   }
 });
@@ -288,12 +380,13 @@ const BUILDINGS = [
   { kind: "pavilion",x: 742,  y: 248,  s: 0.85 },                   // 曲院亭
   { kind: "pavilion",x: 1250, y: 1012, s: 0.8 },                    // 三潭岛亭
   { kind: "pavilion",x: 428,  y: 446,  s: 0.8 },                    // 双峰亭
-  { kind: "house",   x: 1960, y: 1180, s: 1.1, label: "茶馆" },
-  { kind: "house",   x: 2140, y: 980,  s: 1.0, label: "湖畔人家" },
-  { kind: "house",   x: 300,  y: 900,  s: 1.0, label: "山居" },
-  { kind: "house",   x: 420,  y: 300,  s: 0.95, label: "曲院酒家" },
-  { kind: "house",   x: 1620, y: 300,  s: 0.9, label: "白堤茶舍" },
-  { kind: "house",   x: 700,  y: 1450, s: 1.0, label: "净慈小院" },
+  /* 民居按用途分工(skill:同街三户)——体量/屋顶/窗景/附屋各不同,去掉招牌也能分辨 */
+  { kind: "house", x: 1960, y: 1180, s: 1.1,  label: "茶馆",     wMul:1.18, hMul:0.92, roofTone:"#274b4a", wall:"#e6d9bd", winL:"teapot", winR:"books", annex:"shed",  doorOff:-0.22 },
+  { kind: "house", x: 2140, y: 980,  s: 1.0,  label: "湖畔人家", wMul:0.94, hMul:1.12, roofTone:"#33475e", wall:"#d8c9ae", winL:"fishnet",winR:"dark",  annex:null,    doorOff:0.18 },
+  { kind: "house", x: 300,  y: 900,  s: 1.0,  label: "山居",     wMul:0.86, hMul:0.88, roofTone:"#3d4a3a", wall:"#cdbfa4", winL:"firewood",winR:"dark", annex:"wood",  doorOff:0 },
+  { kind: "house", x: 420,  y: 300,  s: 0.95, label: "曲院酒家", wMul:1.22, hMul:1.0,  roofTone:"#5e3a34", wall:"#e3d5bd", winL:"jars",   winR:"jars",  annex:"shed",  doorOff:0.24 },
+  { kind: "house", x: 1620, y: 300,  s: 0.9,  label: "白堤茶舍", wMul:1.05, hMul:0.85, roofTone:"#2c5552", wall:"#efe3c8", winL:"books",  winR:"teapot",annex:null,    doorOff:-0.18 },
+  { kind: "house", x: 700,  y: 1450, s: 1.0,  label: "净慈小院", wMul:1.0,  hMul:1.05, roofTone:"#274b4a", wall:"#e8dfca", winL:"dark",   winR:"books", annex:"wood",  doorOff:0.12 },
 ];
 
 /* ================================================================
@@ -398,6 +491,33 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
     }
   }
   /* 堤路（石板 + 雪边 + 路缘） */
+  /* 乌龟潭:西线小众水面 + 木栈道 + 水杉 + 芦苇 */
+  (function wuguitan() {
+    const pg = g.createRadialGradient(WUGUI_POND.x, WUGUI_POND.y - 60, 30, WUGUI_POND.x, WUGUI_POND.y, WUGUI_POND.ry);
+    pg.addColorStop(0, "#1d4e74"); pg.addColorStop(1, "#123a5e");
+    g.fillStyle = pg;
+    g.beginPath(); g.ellipse(WUGUI_POND.x, WUGUI_POND.y, WUGUI_POND.rx, WUGUI_POND.ry, 0, 0, 7); g.fill();
+    g.strokeStyle = "rgba(220,238,250,0.55)"; g.lineWidth = 5;
+    g.beginPath(); g.ellipse(WUGUI_POND.x, WUGUI_POND.y, WUGUI_POND.rx + 3, WUGUI_POND.ry + 3, 0, 0, 7); g.stroke();
+    for (let i = 0; i < 26; i++) {           // 水杉:锥形树冠立雪水
+      const a = rr(0, 7), d = Math.sqrt(rnd()) * 0.82;
+      const x = WUGUI_POND.x + Math.cos(a) * WUGUI_POND.rx * d, y = WUGUI_POND.y + Math.sin(a) * WUGUI_POND.ry * d;
+      g.fillStyle = "rgba(16,44,66,0.5)"; g.beginPath(); g.ellipse(x, y + 6, 20, 6, 0, 0, 7); g.fill();
+      g.fillStyle = "#5e4630"; g.fillRect(x - 2.5, y - 16, 5, 20);
+      [[34,0],[26,-26],[17,-50]].forEach(([w,oy]) => {
+        g.fillStyle = "#23483e";
+        g.beginPath(); g.moveTo(x - w/2, y + oy); g.lineTo(x, y + oy - 34); g.lineTo(x + w/2, y + oy); g.closePath(); g.fill();
+        g.fillStyle = "rgba(245,250,255,0.9)";
+        g.beginPath(); g.moveTo(x - w*0.28, y + oy - 16); g.lineTo(x, y + oy - 34); g.lineTo(x + w*0.28, y + oy - 16); g.closePath(); g.fill();
+      });
+    }
+    for (let i = 0; i < 60; i++) {           // 芦苇
+      const a = rr(0, 7);
+      const x = WUGUI_POND.x + Math.cos(a) * (WUGUI_POND.rx - 6), y = WUGUI_POND.y + Math.sin(a) * (WUGUI_POND.ry - 6);
+      g.strokeStyle = "rgba(150,140,105,0.85)"; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + rr(-6,6), y - 22, x + rr(-10,10), y - rr(30,46)); g.stroke();
+    }
+  })();
   function causeway(path, width) {
     const trace = () => {
       g.beginPath(); g.moveTo(path[0][0], path[0][1]);
@@ -415,7 +535,7 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
     g.strokeStyle = "rgba(90,110,135,0.55)"; g.lineWidth = width - 8; g.stroke();      // 石板缝
     g.setLineDash([]);
   }
-  causeway(SUDI, 88); causeway(BAI, 78); causeway(ISLE_PATH, 56);
+  causeway(SUDI, 88); causeway(BAI, 78); causeway(ISLE_PATH, 56); causeway(WUGUI, 52);  // 乌龟潭木栈道支线
   /* 三潭小岛 */
   g.beginPath(); g.arc(ISLAND.x, ISLAND.y + 10, ISLAND.r + 14, 0, 7); g.fillStyle = "#6d839c"; g.fill();
   g.beginPath(); g.arc(ISLAND.x, ISLAND.y, ISLAND.r, 0, 7); g.fillStyle = "#d7e4ee"; g.fill();
@@ -460,6 +580,47 @@ const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
     g.fillStyle = "#5e748e";
     for (let i = -2; i <= 2; i++) { g.fillRect(x - 56, y + i * 22 - 4, 8, 8); g.fillRect(x + 48, y + i * 22 - 4, 8, 8); }
   });
+  /* 湖心亭 / 阮公墩小岛与踏雪汀步 */
+  [[HUXIN, 1], [RUANGONG, 0.8]].forEach(([isle]) => {
+    g.beginPath(); g.arc(isle.x, isle.y + 9, isle.r + 12, 0, 7); g.fillStyle = "#6d839c"; g.fill();
+    g.beginPath(); g.arc(isle.x, isle.y, isle.r, 0, 7); g.fillStyle = "#d7e4ee"; g.fill();
+    g.beginPath(); g.arc(isle.x, isle.y, isle.r - 20, 0, 7);
+    g.strokeStyle = "rgba(140,165,190,0.55)"; g.lineWidth = 4; g.stroke();
+  });
+  for (let i = 0; i < HUXIN_PATH.length - 1; i++) {
+    const [x1, y1] = HUXIN_PATH[i], [x2, y2] = HUXIN_PATH[i + 1];
+    const n = Math.floor(dist(x1, y1, x2, y2) / 34);
+    for (let j = 0; j <= n; j++) {
+      const t = j / Math.max(1, n);
+      const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
+      g.fillStyle = "rgba(10,28,52,0.35)";
+      g.beginPath(); g.ellipse(x, y + 7, 21, 7, 0, 0, 7); g.fill();
+      g.fillStyle = "#93a9bf";
+      g.beginPath(); g.ellipse(x, y, 20, 11, 0, 0, 7); g.fill();
+      g.fillStyle = "rgba(245,250,255,0.92)";
+      g.beginPath(); g.ellipse(x - 3, y - 4, 14, 6, -0.15, 0, 7); g.fill();
+    }
+  }
+  /* 长桥小拱（东南岸） */
+  (function changqiao() {
+    const x = 1800, y = 1312;
+    g.fillStyle = "rgba(8,24,44,0.35)";
+    g.beginPath(); g.ellipse(x, y + 34, 104, 18, 0, 0, 7); g.fill();
+    g.fillStyle = "#8fa4ba";
+    g.beginPath();
+    g.moveTo(x - 96, y); g.quadraticCurveTo(x, y - 44, x + 96, y);
+    g.lineTo(x + 96, y + 30); g.quadraticCurveTo(x, y - 2, x - 96, y + 30); g.closePath(); g.fill();
+    g.fillStyle = "#16324f";
+    g.beginPath(); g.ellipse(x, y + 22, 30, 20, 0, Math.PI, 0); g.fill();
+    g.strokeStyle = "rgba(240,248,255,0.92)"; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(x - 98, y - 3); g.quadraticCurveTo(x, y - 48, x + 98, y - 3); g.stroke();
+    g.fillStyle = "#e8f1f8";
+    for (let i = -4; i <= 4; i++) {
+      const t = i / 4, px = x + t * 90, py = y - 42 * (1 - t * t) - 18;
+      g.fillRect(px - 2.6, py, 5.2, 20);
+      g.beginPath(); g.arc(px, py - 3, 5.4, 0, 7); g.fill();
+    }
+  })();
   /* 船埠木栈道 */
   g.fillStyle = "#7a5c40"; g.fillRect(DOCK.x, DOCK.y, DOCK.w, DOCK.h);
   g.strokeStyle = "rgba(60,40,24,0.7)"; g.lineWidth = 2;
@@ -507,9 +668,12 @@ function roof(x, y, w, h, tone, snow) {
   ctx.quadraticCurveTo(x, y - h * 0.34, x - w / 2 - 8, y + 4);
   ctx.fill();
   if (snow) {
-    ctx.strokeStyle = "rgba(245,250,255,0.95)"; ctx.lineWidth = Math.max(3, h * 0.16); ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(x - w * 0.3, y - h * 0.74);
-    ctx.quadraticCurveTo(x, y - h * 1.02, x + w * 0.3, y - h * 0.74); ctx.stroke();
+    ctx.strokeStyle = "rgba(245,250,255,0.96)"; ctx.lineWidth = Math.max(4, h * 0.24); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(x - w * 0.34, y - h * 0.7);
+    ctx.quadraticCurveTo(x, y - h * 1.04, x + w * 0.34, y - h * 0.7); ctx.stroke();
+    ctx.lineWidth = Math.max(2.4, h * 0.13);           // 檐口积雪
+    ctx.beginPath(); ctx.moveTo(x - w / 2 - 6, y + 3);
+    ctx.quadraticCurveTo(x, y - h * 0.3, x + w / 2 + 6, y + 3); ctx.stroke();
   }
   ctx.fillStyle = tone;                              // 翘角
   [-1, 1].forEach(s => {
@@ -518,13 +682,35 @@ function roof(x, y, w, h, tone, snow) {
     ctx.lineTo(x + s * (w / 2 - 8), y - h * 0.1); ctx.closePath(); ctx.fill();
   });
 }
-function litWindow(x, y, w, h) {
-  const gr = ctx.createRadialGradient(x, y, 1, x, y, w * 1.5);
+function litWindow(x, y, w, h, scene) {
+  /* 窗景按用途画(skill pixel-art:亮部留中部一小片,陈设下沿剪影,四角压暗;暗窗保留窗洞) */
+  if (scene === "dark") {
+    ctx.fillStyle = "#22384e"; ctx.fillRect(x - w/2, y - h/2, w, h);
+    ctx.fillStyle = "rgba(190,220,245,0.20)"; ctx.fillRect(x - w/2, y - h/2, w*0.4, h*0.5);
+    ctx.strokeStyle = "#4a3828"; ctx.lineWidth = 1.6; ctx.strokeRect(x - w/2, y - h/2, w, h);
+    ctx.beginPath(); ctx.moveTo(x, y - h/2); ctx.lineTo(x, y + h/2); ctx.stroke();
+    return;
+  }
+  const gr = ctx.createRadialGradient(x, y, 1, x, y, w * 1.6);
   gr.addColorStop(0, "rgba(255,196,110,0.55)"); gr.addColorStop(1, "rgba(255,196,110,0)");
-  ctx.fillStyle = gr; ctx.fillRect(x - w * 1.5, y - w * 1.5, w * 3, w * 3);
-  ctx.fillStyle = "#ffd98f"; ctx.fillRect(x - w / 2, y - h / 2, w, h);
-  ctx.strokeStyle = "#5e4630"; ctx.lineWidth = 1.6; ctx.strokeRect(x - w / 2, y - h / 2, w, h);
-  ctx.beginPath(); ctx.moveTo(x, y - h / 2); ctx.lineTo(x, y + h / 2); ctx.stroke();
+  ctx.fillStyle = gr; ctx.fillRect(x - w*1.6, y - w*1.6, w*3.2, w*3.2);
+  /* 地面受光与窗光分开:窗下雪地一小片暖池 */
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  const pool = ctx.createRadialGradient(x, y + h*1.15, 2, x, y + h*1.15, w*1.25);
+  pool.addColorStop(0, "rgba(255,180,90,0.20)"); pool.addColorStop(1, "rgba(255,180,90,0)");
+  ctx.fillStyle = pool; ctx.beginPath(); ctx.ellipse(x, y + h*1.15, w*1.25, w*0.42, 0, 0, 7); ctx.fill(); ctx.restore();
+  const wg = ctx.createRadialGradient(x, y - h*0.08, 2, x, y, w*0.85);
+  wg.addColorStop(0, "#ffe9b0"); wg.addColorStop(0.55, "#ffd98f"); wg.addColorStop(1, "#e8a558");
+  ctx.fillStyle = wg; ctx.fillRect(x - w/2, y - h/2, w, h);
+  ctx.fillStyle = "rgba(94,58,32,0.88)";   // 陈设剪影
+  const by = y + h/2;
+  if (scene === "books") { for (let i=0;i<5;i++) ctx.fillRect(x - w*0.42 + i*w*0.17, by - h*(0.34 + (i%3)*0.09), w*0.12, h*(0.34 + (i%3)*0.09)); }
+  else if (scene === "jars") { [-0.26,0,0.26].forEach(o=>{ ctx.beginPath(); ctx.ellipse(x + o*w, by - h*0.16, w*0.15, h*0.17, 0, 0, 7); ctx.fill(); ctx.fillRect(x + o*w - w*0.07, by - h*0.38, w*0.14, h*0.1); }); }
+  else if (scene === "teapot") { ctx.beginPath(); ctx.ellipse(x - w*0.1, by - h*0.14, w*0.24, h*0.15, 0, 0, 7); ctx.fill(); ctx.fillRect(x + w*0.08, by - h*0.24, w*0.2, h*0.07); ctx.fillRect(x + w*0.3, by - h*0.12, w*0.13, h*0.12); }
+  else if (scene === "fishnet") { ctx.strokeStyle = "rgba(94,58,32,0.8)"; ctx.lineWidth = 1.1; for (let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(x + i*w*0.2, y - h/2); ctx.lineTo(x + i*w*0.13, by); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - w/2, y + i*h*0.18); ctx.lineTo(x + w/2, y + i*h*0.18); ctx.stroke(); } ctx.fillStyle = "rgba(94,58,32,0.88)"; ctx.beginPath(); ctx.ellipse(x + w*0.22, by - h*0.12, w*0.16, h*0.1, 0, 0, 7); ctx.fill(); }
+  else if (scene === "firewood") { for (let r2=0;r2<3;r2++) for (let i=0;i<3-r2;i++){ ctx.beginPath(); ctx.arc(x - w*0.24 + i*w*0.24 + r2*w*0.12, by - h*0.1 - r2*h*0.17, w*0.11, 0, 7); ctx.fill(); } }
+  ctx.strokeStyle = "#5e4630"; ctx.lineWidth = 1.6; ctx.strokeRect(x - w/2, y - h/2, w, h);
+  ctx.beginPath(); ctx.moveTo(x, y - h/2); ctx.lineTo(x, y + h/2); ctx.stroke();
 }
 function drawPagoda(b, t) {
   const { x, y, s } = b;
@@ -581,21 +767,31 @@ function drawPavilion(b) {
   ctx.fillStyle = "#ffd98f"; ctx.fillRect(x - 5 * s, y - 50 * s, 10 * s, 12 * s);
 }
 function drawHouse(b) {
-  const { x, y, s } = b, w = 128 * s, h = 66 * s, d = 26 * s;
-  shadow(x, y + 8, 86 * s, 18 * s);
-  ctx.fillStyle = "#d8c9ae"; ctx.fillRect(x - w / 2, y - h, w, h);               // 正面墙
+  const { x, y, s } = b, w = 128 * s * (b.wMul || 1), h = 66 * s * (b.hMul || 1), d = 26 * s;
+  shadow(x, y + 8, 86 * s * (b.wMul || 1), 18 * s);
+  if (b.annex) {  // 附屋:茶棚/柴棚,先画在主屋侧后,改变剪影
+    const ax = x - w/2 - 30*s, ah = h*0.52;
+    ctx.fillStyle = "#bfae90"; ctx.fillRect(ax - 26*s, y - ah, 52*s, ah);
+    roof(ax, y - ah + 3*s, 66*s, 26*s, b.roofTone || "#33475e", true);
+    ctx.fillStyle = "rgba(70,50,34,0.9)";
+    if (b.annex === "wood") for (let r2=0;r2<3;r2++) for (let i=0;i<4-r2;i++){ ctx.beginPath(); ctx.arc(ax - 16*s + i*11*s + r2*5*s, y - 7*s - r2*10*s, 5.2*s, 0, 7); ctx.fill(); }
+    else { ctx.fillRect(ax - 18*s, y - ah*0.62, 36*s, 5*s); [-14,0,14].forEach(o=>{ ctx.beginPath(); ctx.ellipse(ax + o*s, y - ah*0.62 - 7*s, 6*s, 7.4*s, 0, 0, 7); ctx.fill(); }); }
+  }
+  ctx.fillStyle = b.wall || "#d8c9ae"; ctx.fillRect(x - w / 2, y - h, w, h);               // 正面墙
   ctx.fillStyle = "#b3a184";                                                     // 侧面墙
   ctx.beginPath();
   ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w / 2 + d, y - h * 0.42);
   ctx.lineTo(x + w / 2 + d, y - h - h * 0.42); ctx.lineTo(x + w / 2, y - h);
   ctx.closePath(); ctx.fill();
   ctx.fillStyle = "rgba(255,246,226,0.35)"; ctx.fillRect(x - w / 2, y - h, w * 0.34, h);
-  roof(x, y - h + 4 * s, w + 30 * s, 46 * s, "#33475e", true);
-  ctx.fillStyle = "#6b4a32"; ctx.fillRect(x - 13 * s, y - 44 * s, 26 * s, 44 * s); // 门
-  litWindow(x - w * 0.32, y - h * 0.58, 22 * s, 26 * s);
-  litWindow(x + w * 0.32, y - h * 0.58, 22 * s, 26 * s);
+  roof(x, y - h + 4 * s, w + 30 * s, 46 * s, b.roofTone || "#33475e", true);
+  const doorX = x + (b.doorOff || 0) * w;
+  ctx.fillStyle = "#6b4a32"; ctx.fillRect(doorX - 13 * s, y - 44 * s, 26 * s, 44 * s); // 门(位置各异)
+  ctx.fillStyle = "rgba(245,250,255,0.9)"; ctx.fillRect(doorX - 15*s, y - 47*s, 30*s, 4*s); // 门楣雪
+  litWindow(x - w * 0.34, y - h * 0.58, 23 * s, 27 * s, b.winL);
+  litWindow(x + w * 0.34, y - h * 0.58, 23 * s, 27 * s, b.winR);
   [-1, 1].forEach(sd => {                                                        // 门口红灯笼
-    const lx = x + sd * 30 * s, ly = y - 52 * s;
+    const lx = doorX + sd * 30 * s, ly = y - 52 * s;
     const gl = ctx.createRadialGradient(lx, ly, 2, lx, ly, 40 * s);
     gl.addColorStop(0, "rgba(255,150,70,0.55)"); gl.addColorStop(1, "rgba(255,150,70,0)");
     ctx.fillStyle = gl; ctx.fillRect(lx - 42 * s, ly - 42 * s, 84 * s, 84 * s);
@@ -664,24 +860,66 @@ function drawTree(tr, t) {
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * 6.28 + tr.ph, d = (14 + (i * 37 % 34)) * s;
       const px = x + sway + Math.cos(a) * d * 1.25, py = y - 56 * s + Math.sin(a) * d * 0.62;
-      ctx.fillStyle = i % 3 ? "#e58bb0" : "#f4b8cd";
+      ctx.fillStyle = i % 3 ? "#d95f8e" : "#e88bb0";
       ctx.beginPath(); ctx.arc(px, py, 4.4 * s, 0, 7); ctx.fill();
       ctx.fillStyle = "#fff3f7"; ctx.beginPath(); ctx.arc(px - 1.4 * s, py - 1.4 * s, 1.7 * s, 0, 7); ctx.fill();
     }
   } else if (tr.kind === "willow") {
-    ctx.lineWidth = 7 * s;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 6 * s, y - 36 * s, x + sway, y - 62 * s); ctx.stroke();
-    for (let i = -4; i <= 4; i++) {
-      const ex = x + sway + i * 11 * s, ey = y - 62 * s + Math.abs(i) * 5 * s;
-      ctx.strokeStyle = i % 2 ? "rgba(96,138,110,0.85)" : "rgba(126,168,132,0.85)";
-      ctx.lineWidth = 3 * s;
-      ctx.beginPath(); ctx.moveTo(x + sway, y - 64 * s);
-      ctx.quadraticCurveTo(ex + sway * 1.6, y - 44 * s, ex + sway * 2.4, y - 8 * s - Math.abs(i) * 2 * s); ctx.stroke();
-      ctx.fillStyle = "rgba(245,250,255,0.85)";
-      ctx.beginPath(); ctx.arc(ex, ey - 4 * s, 3.4 * s, 0, 7); ctx.fill();
+    /* 垂柳：弯曲老干向湖面倾斜，柳条成帘垂到近地面，雪夜带雪微摆 */
+    const lean = (Math.sin(tr.ph * 7.3) > 0 ? 1 : -1) * 10 * s;
+    const crownX = x + lean + sway, crownY = y - 74 * s;
+    ctx.strokeStyle = "#4a3828"; ctx.lineWidth = 10 * s;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + lean * 0.25, y - 38 * s, crownX, crownY + 8 * s); ctx.stroke();
+    ctx.lineWidth = 5.5 * s;
+    [-38, -14, 16, 40].forEach(ox => {           // 主枝向外探出
+      ctx.beginPath(); ctx.moveTo(crownX, crownY + 6 * s);
+      ctx.quadraticCurveTo(crownX + ox * 0.6 * s, crownY - 14 * s, crownX + ox * s, crownY - 4 * s + Math.abs(ox) * 0.22 * s);
+      ctx.stroke();
+    });
+    for (let i = 0; i < 30; i++) {               // 柳条帘
+      const u = i / 29, spread = (u - 0.5) * 116 * s;
+      const sx = crownX + spread, sy = crownY - 12 * s + Math.abs(u - 0.5) * 34 * s;
+      const len = (76 + Math.sin(i * 12.9 + tr.ph) * 10 - Math.abs(u - 0.5) * 26) * s;
+      const drift = Math.sin(t * 1.1 + tr.ph + i * 0.55) * (2.5 + Math.abs(u - 0.5) * 4);
+      ctx.strokeStyle = i % 3 === 0 ? "rgba(88,128,102,0.9)" : i % 3 === 1 ? "rgba(116,156,122,0.88)" : "rgba(142,178,148,0.85)";
+      ctx.lineWidth = 2.6 * s;
+      ctx.beginPath(); ctx.moveTo(sx, sy);
+      ctx.quadraticCurveTo(sx + spread * 0.14 + drift, sy + len * 0.55, sx + spread * 0.1 + drift * 1.7, sy + len);
+      ctx.stroke();
+      if (i % 2 === 0) {                          // 条上积雪：细白线贴着柳条
+        ctx.strokeStyle = "rgba(240,248,255,0.75)"; ctx.lineWidth = 1.3 * s;
+        ctx.beginPath(); ctx.moveTo(sx + 1.6 * s, sy + 2 * s);
+        ctx.quadraticCurveTo(sx + spread * 0.14 + drift + 1.6 * s, sy + len * 0.5, sx + spread * 0.1 + drift * 1.7 + 1.6 * s, sy + len * 0.82);
+        ctx.stroke();
+      }
     }
+    /* 树冠积雪（断续雪盖，不是整块） */
     ctx.fillStyle = "rgba(245,250,255,0.92)";
-    ctx.beginPath(); ctx.ellipse(x + sway, y - 68 * s, 30 * s, 9 * s, 0, 0, 7); ctx.fill();
+    [-34, -12, 12, 34].forEach((ox, i) => {
+      ctx.beginPath();
+      ctx.ellipse(crownX + ox * s, crownY - 13 * s + Math.abs(ox) * 0.24 * s, (17 - i % 2 * 4) * s, 5.5 * s, ox * 0.004, 0, 7);
+      ctx.fill();
+    });
+  } else if (tr.kind === "peach") {
+    /* 桃树：虬曲枝干 + 粉色花簇带雪，与垂柳成「一株桃花一株柳」 */
+    ctx.lineWidth = 6.5 * s;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x - 10 * s, y - 28 * s, x + sway - 22 * s, y - 50 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y - 14 * s); ctx.quadraticCurveTo(x + 16 * s, y - 34 * s, x + sway + 28 * s, y - 46 * s); ctx.stroke();
+    ctx.lineWidth = 3.6 * s;
+    ctx.beginPath(); ctx.moveTo(x + sway - 22 * s, y - 50 * s); ctx.quadraticCurveTo(x + sway - 34 * s, y - 62 * s, x + sway - 44 * s, y - 66 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + sway + 28 * s, y - 46 * s); ctx.quadraticCurveTo(x + sway + 40 * s, y - 58 * s, x + sway + 50 * s, y - 60 * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y - 22 * s); ctx.quadraticCurveTo(x + sway + 2 * s, y - 52 * s, x + sway + 4 * s, y - 74 * s); ctx.stroke();
+    for (let i = 0; i < 42; i++) {
+      const a = (i / 42) * 6.28 + tr.ph, d = (12 + (i * 29 % 40)) * s;
+      const px = x + sway + Math.cos(a) * d * 1.3, py = y - 56 * s + Math.sin(a) * d * 0.6;
+      ctx.fillStyle = i % 4 === 0 ? "#f7c9d8" : i % 4 === 1 ? "#f2a7c0" : i % 4 === 2 ? "#e98cae" : "#fbdce8";
+      ctx.beginPath(); ctx.arc(px, py, 5.2 * s, 0, 7); ctx.fill();
+      if (i % 3 === 0) {                          // 花上落雪
+        ctx.fillStyle = "rgba(255,255,255,0.9)";
+        ctx.beginPath(); ctx.arc(px - 1.6 * s, py - 2.2 * s, 2.2 * s, 0, 7); ctx.fill();
+      }
+    }
   } else { /* bamboo */
     for (let i = -2; i <= 2; i++) {
       const bx = x + i * 11 * s, top = y - (86 - Math.abs(i) * 9) * s;
@@ -738,6 +976,253 @@ function drawStoneTower(x, y, t) {  /* 三潭石塔 */
   ctx.fillStyle = "#ffd98f"; ctx.beginPath(); ctx.arc(x, y - 18, 6.5, 0, 7); ctx.fill();
   roof(x, y - 32, 48, 20, "#33475e", true);
   ctx.fillStyle = "#ffd98f"; ctx.beginPath(); ctx.arc(x, y - 56, 4, 0, 7); ctx.fill();
+}
+
+
+/* ---------- 地标建筑：庙 / 墓亭 / 石碑 ---------- */
+function drawSign(x, y, text, lit) {
+  ctx.font = "600 16px 'Noto Serif SC','Songti SC',serif";
+  const tw = ctx.measureText(text).width + 20;
+  ctx.fillStyle = lit ? "rgba(70,44,96,0.9)" : "rgba(14,30,52,0.8)";
+  ctx.beginPath(); ctx.roundRect(x - tw / 2, y, tw, 27, 7); ctx.fill();
+  ctx.strokeStyle = lit ? "rgba(196,168,255,0.95)" : "rgba(170,160,220,0.5)"; ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.fillStyle = lit ? "#efe6ff" : "#cfc8ee"; ctx.textAlign = "center";
+  ctx.fillText((lit ? "✦ " : "") + text, x, y + 19);
+}
+function drawTemple(l, t) {
+  const { x, y } = l, w = 168, h = 84;
+  shadow(x, y + 10, 112, 22);
+  ctx.save(); ctx.globalCompositeOperation = "lighter";       // 庙前暖光池
+  const pool = ctx.createRadialGradient(x, y + 26, 6, x, y + 26, 150);
+  pool.addColorStop(0, "rgba(255,180,90,0.30)"); pool.addColorStop(1, "rgba(255,180,90,0)");
+  ctx.fillStyle = pool; ctx.beginPath(); ctx.ellipse(x, y + 26, 150, 52, 0, 0, 7); ctx.fill(); ctx.restore();
+  ctx.fillStyle = "#e3d5bd"; ctx.fillRect(x - w / 2, y - h, w, h);
+  ctx.fillStyle = "#b8a888";
+  ctx.beginPath(); ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w / 2 + 30, y - 34);
+  ctx.lineTo(x + w / 2 + 30, y - h - 34); ctx.lineTo(x + w / 2, y - h); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#8a3b2e";                                   // 朱红门柱
+  [-w / 2 + 8, -30, 30, w / 2 - 16].forEach(o => ctx.fillRect(x + o, y - h, 9, h));
+  ctx.fillStyle = "#5e2c22"; ctx.fillRect(x - 24, y - 62, 48, 62);
+  ctx.fillStyle = "#d9a84e"; ctx.beginPath(); ctx.arc(x - 6, y - 32, 3.4, 0, 7); ctx.arc(x + 6, y - 32, 3.4, 0, 7); ctx.fill();
+  litWindow(x - w * 0.33, y - h * 0.55, 26, 32);
+  litWindow(x + w * 0.33, y - h * 0.55, 26, 32);
+  roof(x, y - h + 4, w + 52, 58, "#274b4a", true);
+  roof(x, y - h - 48, w * 0.62, 42, "#2c5552", true);
+  [-1, 1].forEach(sd => {                                      // 石狮子
+    const sx = x + sd * 62;
+    ctx.fillStyle = "#7d8ea3";
+    ctx.fillRect(sx - 11, y - 8, 22, 10);
+    ctx.beginPath(); ctx.ellipse(sx, y - 20, 13, 15, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx + sd * 3, y - 38, 10, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(245,250,255,0.95)";
+    ctx.beginPath(); ctx.ellipse(sx + sd * 3, y - 47, 9, 4, 0, 0, 7); ctx.fill();
+  });
+  drawSign(x, y - h - 128, l.label, l.met);
+}
+function drawTomb(l) {
+  const { x, y } = l;
+  shadow(x, y + 6, 56, 14);
+  ctx.fillStyle = "#9db2c7"; ctx.beginPath(); ctx.ellipse(x, y, 52, 15, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#7d8ea3";                                   // 墓碑
+  ctx.beginPath(); ctx.roundRect(x - 15, y - 58, 30, 56, 12); ctx.fill();
+  ctx.fillStyle = "rgba(245,250,255,0.95)";
+  ctx.beginPath(); ctx.ellipse(x, y - 58, 16, 6, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#33475e"; ctx.font = "700 15px 'Noto Serif SC',serif"; ctx.textAlign = "center";
+  "苏小小".split("").forEach((c, i) => ctx.fillText(c, x, y - 38 + i * 17));
+  ctx.fillStyle = "#8a4b3a";
+  [-40, 40].forEach(o => ctx.fillRect(x + o - 3, y - 66, 6, 64));
+  roof(x, y - 62, 116, 36, "#274b4a", true);
+  drawSign(x, y - 126, l.label, l.met);
+}
+function drawStele(l) {
+  const { x, y } = l;
+  shadow(x, y + 4, 34, 10);
+  ctx.fillStyle = "#6d839c"; ctx.fillRect(x - 24, y - 10, 48, 12);
+  ctx.fillStyle = "#93a9bf";
+  ctx.beginPath(); ctx.roundRect(x - 17, y - 74, 34, 66, 9); ctx.fill();
+  ctx.fillStyle = "#7d8ea3"; ctx.fillRect(x + 7, y - 74, 10, 66);
+  ctx.fillStyle = "rgba(245,250,255,0.95)";
+  ctx.beginPath(); ctx.ellipse(x, y - 74, 18, 6.4, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = "#2c4258"; ctx.font = "700 14px 'Noto Serif SC',serif"; ctx.textAlign = "center";
+  const chars = l.label.replace(" · ", "").slice(0, 4).split("");
+  chars.forEach((c, i) => ctx.fillText(c, x - 2, y - 52 + i * 16));
+  drawSign(x, y - 112, l.label, l.met);
+}
+function drawLandmark(l, t) {
+  if (l.kind === "temple") drawTemple(l, t);
+  else if (l.kind === "tomb") drawTomb(l);
+  else if (l.kind === "pavilion") { drawPavilion({ x: l.x, y: l.y + 26, s: 0.92 }); drawSign(l.x, l.y - 128, l.label, l.met); }
+  else if (l.kind === "bridge") drawSign(l.x, l.y - 96, l.label, l.met);
+  else drawStele(l);
+  if (!l.met) {
+    const bobY = Math.sin(t * 3 + l.x) * 4, by = l.y - (l.kind === "temple" ? 168 : 140) + bobY;
+    ctx.fillStyle = "rgba(40,28,70,0.9)";
+    ctx.beginPath(); ctx.arc(l.x + 52, by, 12, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(196,168,255,0.95)"; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = "#d9c8ff"; ctx.font = "700 16px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("✦", l.x + 52, by + 6);
+  }
+}
+/* ---------- 像素小件:木桶/长椅/酒坛/茶筐/渔网架/1314站牌(2D插片,接地点+雪) ---------- */
+const PROPS = [
+  { kind:"barrel", x:1888, y:1236 }, { kind:"bench", x:2052, y:1252 }, { kind:"jars", x:478, y:352 },
+  { kind:"basket", x:1902, y:1218 }, { kind:"netrack", x:2216, y:1032 }, { kind:"bench", x:1568, y:392 },
+  { kind:"barrel", x:366, y:946 }, { kind:"basket", x:1688, y:356 }, { kind:"jars", x:760, y:1496 },
+  { kind:"busstop", x:470, y:214 }, { kind:"bench", x:452, y:856 }, { kind:"barrel", x:452, y:908 },
+];
+function drawProp(p, t) {
+  const { x, y } = p; shadow(x, y + 3, 20, 6);
+  if (p.kind === "barrel") {
+    ctx.fillStyle = "#7a5c40"; ctx.beginPath(); ctx.ellipse(x, y - 15, 14, 17, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#4a3828"; ctx.lineWidth = 2.2;
+    [-24,-15,-6].forEach(oy=>{ ctx.beginPath(); ctx.ellipse(x, y + oy, 13.4, 4.6, 0, 0, Math.PI); ctx.stroke(); });
+    ctx.fillStyle = "rgba(245,250,255,0.95)"; ctx.beginPath(); ctx.ellipse(x, y - 31, 12, 4.4, 0, 0, 7); ctx.fill();
+  } else if (p.kind === "bench") {
+    ctx.fillStyle = "#6b4a32"; ctx.fillRect(x - 30, y - 18, 60, 6); ctx.fillRect(x - 30, y - 34, 60, 5);
+    [-24, 20].forEach(o=>ctx.fillRect(x + o, y - 13, 6, 13));
+    ctx.fillStyle = "rgba(245,250,255,0.95)"; ctx.fillRect(x - 30, y - 22, 60, 4.4); ctx.fillRect(x - 30, y - 37.4, 60, 3.6);
+  } else if (p.kind === "jars") {
+    [[-17,13],[2,16],[19,11]].forEach(([o,r])=>{
+      ctx.fillStyle = "#6e4a3a"; ctx.beginPath(); ctx.ellipse(x + o, y - r*0.82, r*0.82, r, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#8a5f49"; ctx.fillRect(x + o - r*0.4, y - r*1.98, r*0.8, r*0.34);
+      ctx.fillStyle = "rgba(245,250,255,0.95)"; ctx.beginPath(); ctx.ellipse(x + o, y - r*1.98, r*0.46, 3.2, 0, 0, 7); ctx.fill();
+    });
+  } else if (p.kind === "basket") {
+    ctx.fillStyle = "#a8834f"; ctx.beginPath(); ctx.moveTo(x - 17, y); ctx.lineTo(x - 13, y - 20); ctx.lineTo(x + 13, y - 20); ctx.lineTo(x + 17, y); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(90,64,36,0.8)"; ctx.lineWidth = 1.6;
+    [-14,-7,0].forEach(oy=>{ ctx.beginPath(); ctx.moveTo(x - 16, y + oy); ctx.lineTo(x + 16, y + oy); ctx.stroke(); });
+    ctx.fillStyle = "#7fae7a"; ctx.beginPath(); ctx.ellipse(x, y - 21, 13, 5.4, 0, 0, 7); ctx.fill(); // 茶青
+    ctx.fillStyle = "rgba(245,250,255,0.9)"; ctx.beginPath(); ctx.ellipse(x - 4, y - 24, 8, 3, 0, 0, 7); ctx.fill();
+  } else if (p.kind === "netrack") {
+    ctx.strokeStyle = "#5e4630"; ctx.lineWidth = 4.4;
+    [-34, 34].forEach(o=>{ ctx.beginPath(); ctx.moveTo(x + o, y); ctx.lineTo(x + o, y - 58); ctx.stroke(); });
+    ctx.beginPath(); ctx.moveTo(x - 38, y - 54); ctx.lineTo(x + 38, y - 54); ctx.stroke();
+    ctx.strokeStyle = "rgba(200,220,235,0.55)"; ctx.lineWidth = 1.2;
+    for (let i = 0; i <= 6; i++) { ctx.beginPath(); ctx.moveTo(x - 34 + i*11.3, y - 54); ctx.lineTo(x - 28 + i*10, y - 12); ctx.stroke(); }
+    for (let i = 0; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(x - 34, y - 54 + i*13); ctx.lineTo(x + 34, y - 54 + i*13); ctx.stroke(); }
+    ctx.fillStyle = "rgba(245,250,255,0.95)"; ctx.fillRect(x - 38, y - 58, 76, 4);
+  } else if (p.kind === "busstop") {
+    ctx.fillStyle = "#4a5a6a"; ctx.fillRect(x - 3, y - 74, 6, 74);
+    ctx.fillStyle = "#1f6f6b"; ctx.beginPath(); ctx.roundRect(x - 34, y - 118, 68, 46, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(255,233,196,0.85)"; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.fillStyle = "#fff3da"; ctx.font = "700 21px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("1314", x, y - 96);
+    ctx.font = "11px sans-serif"; ctx.fillStyle = "#cfe8dd"; ctx.fillText("灵隐 · 西湖", x, y - 80);
+    ctx.fillStyle = "rgba(245,250,255,0.95)"; ctx.beginPath(); ctx.ellipse(x, y - 119, 32, 5, 0, 0, 7); ctx.fill();
+  }
+}
+/* ---------- 石灯笼小件（堤岸） ---------- */
+const STONE_LAMPS = [];
+[SUDI, BAI].forEach(path => {
+  for (let i = 0; i < path.length - 1; i++) {
+    const [x1, y1] = path[i], [x2, y2] = path[i + 1];
+    const n = Math.floor(dist(x1, y1, x2, y2) / 205);
+    for (let j = 1; j <= n; j++) {
+      const t = j / (n + 1), ang = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2;
+      const side = (j + i) % 2 ? 1 : -1;
+      STONE_LAMPS.push({ x: x1 + (x2 - x1) * t + Math.cos(ang) * 52 * side,
+                         y: y1 + (y2 - y1) * t + Math.sin(ang) * 52 * side, ph: rnd() * 9 });
+    }
+  }
+});
+function drawStoneLamp(p, t) {
+  const { x, y } = p;
+  shadow(x, y + 3, 15, 5);
+  ctx.fillStyle = "#7d8ea3";
+  ctx.fillRect(x - 4, y - 34, 8, 34);
+  ctx.fillRect(x - 11, y - 6, 22, 7);
+  ctx.fillStyle = "#93a9bf"; ctx.fillRect(x - 12, y - 52, 24, 19);
+  const fl = 0.82 + Math.sin(t * 6 + p.ph * 7) * 0.13;
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  const gl = ctx.createRadialGradient(x, y - 42, 2, x, y - 42, 66 * fl);
+  gl.addColorStop(0, "rgba(255,205,120,0.55)"); gl.addColorStop(1, "rgba(255,160,70,0)");
+  ctx.fillStyle = gl; ctx.fillRect(x - 68, y - 110, 136, 136); ctx.restore();
+  ctx.fillStyle = "#ffd98f"; ctx.fillRect(x - 6, y - 48, 12, 11);
+  roof(x, y - 50, 38, 15, "#5e748e", true);
+}
+/* ---------- 动态游船：乌篷船 / 灯笼船 ---------- */
+const BOATS = [
+  { route: [[1668, 622], [1500, 700], [1420, 860], [1500, 1040], [1668, 622]], t: 0.12, speed: 0.011, lanterns: true },
+  { route: [[700, 560], [820, 680], [800, 880], [700, 560]], t: 0.55, speed: 0.014, lanterns: false },
+  { route: [[1452, 1196], [1620, 1120], [1700, 950], [1452, 1196]], t: 0.8, speed: 0.009, lanterns: true },
+];
+function boatPos(b) {
+  const n = b.route.length - 1, ft = ((b.t % 1) + 1) % 1 * n, i = Math.floor(ft), u = ft - i;
+  const [x1, y1] = b.route[i], [x2, y2] = b.route[i + 1];
+  const x = x1 + (x2 - x1) * u, y = y1 + (y2 - y1) * u;
+  return { x, y, flip: x2 >= x1 ? 1 : -1, ang: Math.atan2(y2 - y1, x2 - x1) };
+}
+function drawBoatFx(b, t) {
+  const { x, y, flip, ang } = boatPos(b);
+  /* 船尾水纹 + 灯影倒影 */
+  ctx.save();
+  for (let i = 1; i <= 3; i++) {
+    ctx.strokeStyle = "rgba(190,225,250," + (0.34 - i * 0.09) + ")"; ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.ellipse(x - Math.cos(ang) * i * 30, y + 14 - Math.sin(ang) * i * 10,
+                26 + i * 20 + Math.sin(t * 2.4 + i) * 4, 7 + i * 3.4, 0, 0, 7);
+    ctx.stroke();
+  }
+  ctx.globalCompositeOperation = "lighter";
+  for (let i = 0; i < 7; i++) {
+    const rx = x + flip * 52 + Math.sin(t * 3.1 + i * 1.7) * 7;
+    ctx.fillStyle = "rgba(255,175,85," + (0.30 - i * 0.038) + ")";
+    ctx.fillRect(rx - 16 + i * 2.4, y + 22 + i * 9, 32 - i * 4.6, 2.6);
+  }
+  ctx.restore();
+  drawBoat(x, y, t, flip);
+  if (b.lanterns) {  /* 灯笼船：篷顶一串小灯 */
+    const bob = Math.sin(t * 1.3 + x * 0.01) * 3;
+    ctx.save(); ctx.translate(x, y + bob); ctx.scale(flip, 1);
+    ctx.strokeStyle = "rgba(60,44,30,0.85)"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-58, -30); ctx.quadraticCurveTo(0, -52, 58, -30); ctx.stroke();
+    for (let i = 0; i <= 6; i++) {
+      const u = i / 6, lx = -58 + u * 116, ly = -30 - Math.sin(u * Math.PI) * 17 + Math.sin(t * 2.6 + i * 1.3) * 1.6;
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      const gl = ctx.createRadialGradient(lx, ly + 8, 1, lx, ly + 8, 26);
+      gl.addColorStop(0, "rgba(255,190,100,0.65)"); gl.addColorStop(1, "rgba(255,160,70,0)");
+      ctx.fillStyle = gl; ctx.fillRect(lx - 27, ly - 19, 54, 54); ctx.restore();
+      ctx.fillStyle = i % 2 ? "#e64533" : "#f0a13c";
+      ctx.beginPath(); ctx.ellipse(lx, ly + 8, 6, 7.4, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#ffe9b0"; ctx.fillRect(lx - 2.6, ly + 4, 5.2, 8);
+    }
+    ctx.restore();
+  }
+}
+/* ---------- 湖面动态：波纹 / 灯影倒影 / 月光碎银 ---------- */
+function drawLakeFx(t) {
+  ctx.save();
+  /* 岸边与石塔波纹 */
+  ctx.lineWidth = 1.8;
+  for (let i = 0; i < 26; i++) {
+    const a = i / 26 * 6.283 + Math.sin(t * 0.24 + i) * 0.05;
+    const x = LAKE.x + Math.cos(a) * (LAKE.rx - 34), y = LAKE.y + Math.sin(a) * (LAKE.ry - 30);
+    const r = 14 + ((t * 16 + i * 23) % 30);
+    ctx.strokeStyle = "rgba(190,225,250," + (0.30 * (1 - r / 46)) + ")";
+    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.3, 0, 0, 7); ctx.stroke();
+  }
+  /* 已点亮景点灯的湖面倒影（近湖者） */
+  ctx.globalCompositeOperation = "lighter";
+  SPOTS.forEach(s => {
+    if (!s.lit) return;
+    const dx = (s.x - LAKE.x) / LAKE.rx, dy = (s.y - LAKE.y) / LAKE.ry;
+    const d = Math.hypot(dx, dy);
+    if (d > 1.42) return;
+    const rx = LAKE.x + dx / d * LAKE.rx * 0.93, ry = LAKE.y + dy / d * LAKE.ry * 0.93;
+    for (let i = 0; i < 8; i++) {
+      const wob = Math.sin(t * 3.4 + i * 1.9 + s.flick) * (4 + i * 1.6);
+      ctx.fillStyle = "rgba(255,175,85," + (0.34 - i * 0.04) + ")";
+      ctx.fillRect(rx - 20 + i * 2.6 + wob, ry + i * 10, 40 - i * 5, 2.8);
+    }
+  });
+  /* 月光碎银（动态闪烁） */
+  for (let i = 0; i < 34; i++) {
+    const u = i / 34, x = 1620 + (1280 - 1620) * u + Math.sin(t * 1.8 + i * 2.3) * (12 + u * 26);
+    const y = 540 + (1030 - 540) * u;
+    ctx.fillStyle = "rgba(255,242,205," + (0.10 + 0.22 * Math.abs(Math.sin(t * 1.5 + i * 1.31))) + ")";
+    ctx.fillRect(x - 14 - u * 22, y, 28 + u * 44, 2.4);
+  }
+  ctx.restore();
 }
 
 /* ---------- 景点灯笼 ---------- */
@@ -851,6 +1336,11 @@ function drawPixelPerson(x, y, opt, t) {
     gl.addColorStop(1, "rgba(255,150,60,0)");
     ctx.save(); ctx.globalCompositeOperation = "lighter";
     ctx.fillStyle = gl; ctx.fillRect(lx - 130, ly - 130, 260, 260); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = "lighter";   // 脚下暖光圈
+    const pool = ctx.createRadialGradient(x, y + 4, 4, x, y + 4, 86);
+    pool.addColorStop(0, "rgba(255,185,95,0.34)"); pool.addColorStop(1, "rgba(255,185,95,0)");
+    ctx.fillStyle = pool;
+    ctx.beginPath(); ctx.ellipse(x, y + 4, 86, 34, 0, 0, 7); ctx.fill(); ctx.restore();
     const body = ctx.createRadialGradient(lx - 3, ly - 4, 2, lx, ly, 15);
     body.addColorStop(0, "#fff0bc"); body.addColorStop(0.6, "#ffa04a"); body.addColorStop(1, "#d94f26");
     ctx.fillStyle = body;
@@ -870,7 +1360,8 @@ const player = { x: 1946, y: 442, face: -1, phase: 0, moving: false };
 const cam = { x: player.x, y: player.y };
 let started = false, finished = false, startAt = 0, elapsed = 0, litCount = 0;
 let dialogue = null;                 // {npc, idx}
-let nearSpot = null, nearNpc = null;
+let nearSpot = null, nearNpc = null, nearLandmark = null, landmarkCount = 0, nearStamp = null;
+let umbrella = false, umbrellaReturned = false;   // 借伞剧情状态
 const bursts = [];                   // 点灯粒子
 const keys = {};
 const joy = { active: false, dx: 0, dy: 0, id: null };
@@ -901,17 +1392,26 @@ function chime(base) {
 }
 
 let toastTimer = 0;
-function toast(name, line) {
+function toast(name, line, intro) {
   const el = $("toast");
   el.querySelector(".name").textContent = name;
   el.querySelector(".line").textContent = line;
+  const introEl = el.querySelector(".intro");
+  introEl.textContent = intro || "";
+  introEl.style.display = intro ? "block" : "none";
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
+  toastTimer = setTimeout(() => el.classList.remove("show"), intro ? 5600 : 3400);
 }
 
+function stampTotal() { return litCount + landmarkCount + STAMPS.filter(x => x.got).length; }
+function refreshStamps() { $("stampCount").textContent = "集章 " + stampTotal() + " / 25"; }
+function getStamp(st) {
+  if (st.got) return; st.got = true; refreshStamps(); chime(880);
+  toast("🔖 集章 · " + st.name, st.line + "（集章 " + stampTotal() + " / 25）", st.intro);
+}
 function lightSpot(s) {
-  s.lit = true; litCount++;
+  s.lit = true; litCount++; refreshStamps();
   s.li.classList.add("lit");
   $("lampCount").textContent = litCount + " / 12";
   chime(523 + litCount * 36);
@@ -921,13 +1421,45 @@ function lightSpot(s) {
                   life: 0, max: rr(0.7, 1.6), r: rr(1.6, 4.2),
                   c: ["#ffd98f", "#ffb347", "#fff3da", "#ff8a5c"][i % 4] });
   }
-  toast("🏮 " + s.name, s.line + "（" + litCount + " / 12）");
-  if (litCount >= 12) setTimeout(winGame, 1500);
+  toast("🏮 " + s.name, s.poem + "（" + litCount + " / 12）", s.intro);
+  if (litCount >= 12) { if (umbrella) $("objective").textContent = "十二灯全亮!回断桥把伞还给白衣女子,再看结算。"; setTimeout(winGame, 1500); }
   else $("objective").textContent = "已点亮 " + litCount + " 盏。金色箭头指向最近一盏未亮的灯，继续走。";
 }
 
 function openDialogue(npc) {
-  dialogue = { npc, idx: 0 }; npc.met = true;
+  if (npc.lady) {   // 借伞剧情:借伞→(十二灯后)雷峰塔下还伞由 lightSpot 触发提示,回断桥还伞
+    if (!umbrella && !umbrellaReturned) {
+      npc.lines = ["公子,雪下得这样大,你提一盏灯,要去哪里?",
+        "我要走遍西湖,点亮十二盏灯。姑娘,你怎么一个人在断桥边?",
+        "我等的人还没来。这把伞先借你——伞下雪会绕着人走。灯全亮了,记得回来还我。",
+        "（你接过油纸伞。雪花在伞面上轻轻弹开,脚步都轻了。集章 +1:断桥借伞）"];
+      dialogue = { npc, idx: 0, onEnd: () => { umbrella = true; getStamp(STAMPS[3]);
+        $("objective").textContent = "借到了伞。点亮十二盏灯后,回断桥还伞。"; } };
+      showDialogueLine(); chime(392); return;
+    }
+    if (umbrella && litCount >= 12) {
+      npc.lines = ["十二盏灯都亮了。公子,你果然回来了。",
+        "伞还给你。这一夜的西湖,多谢你的伞,也多谢你的等。",
+        "灯亮了,人就该归了。往后雪夜路过断桥,记得湖上有盏灯,是为你留的。"];
+      dialogue = { npc, idx: 0, onEnd: () => { umbrella = false; umbrellaReturned = true;
+        toast("☂ 还 伞", "断桥借伞,雷峰塔下灯火为证。这一夜,圆满了。"); chime(1046); } };
+      showDialogueLine(); chime(392); return;
+    }
+    npc.lines = umbrella
+      ? ["伞还撑得住吗?灯点到第 " + litCount + " 盏了,我在断桥等你回来。"]
+      : ["雪夜路滑,公子慢行。"];
+    dialogue = { npc, idx: 0 }; showDialogueLine(); chime(392); return;
+  }
+  dialogue = { npc, idx: 0 };
+  if (!npc.met) {
+    npc.met = true;
+    if (LANDMARKS.includes(npc)) {
+      landmarkCount++; refreshStamps();
+      $("landmarkCount").textContent = "地标故事 " + landmarkCount + " / " + LANDMARKS.length;
+      if (landmarkCount >= LANDMARKS.length)
+        setTimeout(() => toast("✦ 九处地标集齐", "岳王庙到钱王祠，西湖的故事你都听完了。"), 400);
+    }
+  }
   showDialogueLine(); chime(392);
 }
 function showDialogueLine() {
@@ -940,7 +1472,8 @@ function advanceDialogue() {
   if (!dialogue) return;
   dialogue.idx++;
   if (dialogue.idx >= dialogue.npc.lines.length) {
-    dialogue = null; $("dialogue").style.display = "none";
+    const cb = dialogue.onEnd; dialogue = null; $("dialogue").style.display = "none";
+    if (cb) cb();
   } else showDialogueLine();
 }
 $("dialogue").addEventListener("click", advanceDialogue);
@@ -948,8 +1481,10 @@ $("dialogue").addEventListener("click", advanceDialogue);
 function interact() {
   if (!started || finished) return;
   if (dialogue) { advanceDialogue(); return; }
-  if (nearSpot && !nearSpot.lit) lightSpot(nearSpot);
+  if (nearStamp) getStamp(nearStamp);
+  else if (nearSpot && !nearSpot.lit) lightSpot(nearSpot);
   else if (nearNpc) openDialogue(nearNpc);
+  else if (nearLandmark) openDialogue(nearLandmark);
 }
 
 function winGame() {
@@ -958,7 +1493,9 @@ function winGame() {
   $("winTime").textContent = t;
   $("shareText").textContent =
     "🏮 我在《西湖雪夜·点灯》里走遍断桥、雷峰塔、苏堤，用 " + t +
-    " 点亮了西湖十二盏灯。\n雪夜西湖，提灯而行——你能比我快吗？\n#西湖雪夜点灯 #杭州 #HD2D小游戏";
+    " 点亮了西湖十二盏灯，听了 " + landmarkCount + " 处地标的故事，集章 " + stampTotal() + " / 25" +
+    (umbrella || umbrellaReturned ? "，还在断桥借了一把伞" : "") +
+    "。\n给外地人做的一个线上逛西湖——你能比我快吗？\n#西湖雪夜点灯 #杭州 #HD2D小游戏";
   $("winOverlay").style.display = "flex";
   chime(659); setTimeout(() => chime(784), 260); setTimeout(() => chime(1046), 540);
   for (let i = 0; i < 130; i++) {
@@ -1060,7 +1597,8 @@ function update(dt) {
   cam.x += (player.x - cam.x) * Math.min(1, dt * 4.2);
   cam.y += (player.y - cam.y) * Math.min(1, dt * 4.2);
   /* 交互探测 */
-  nearSpot = null; nearNpc = null;
+  nearSpot = null; nearNpc = null; nearLandmark = null; nearStamp = null;
+  for (const st of STAMPS) { if (!st.got && st.x && dist(player.x, player.y, st.x, st.y) < 84) nearStamp = st; }
   let best = 92;
   for (const s of SPOTS) {
     if (s.lit) continue;
@@ -1074,13 +1612,24 @@ function update(dt) {
       if (d < best) { best = d; nearNpc = n; }
     }
   }
+  if (!nearSpot && !nearNpc) {
+    best = 104;
+    for (const l of LANDMARKS) {
+      const d = dist(player.x, player.y, l.x, l.y);
+      if (d < best) { best = d; nearLandmark = l; }
+    }
+  }
   const prompt = $("prompt"), act = $("actionBtn");
-  if (started && !finished && !dialogue && (nearSpot || nearNpc)) {
+  if (started && !finished && !dialogue && (nearSpot || nearNpc || nearLandmark || nearStamp)) {
     prompt.style.display = "block";
-    prompt.innerHTML = nearSpot
+    prompt.innerHTML = nearStamp
+      ? "🔖 按 <b>E</b> 集章「" + nearStamp.name + "」"
+      : nearSpot
       ? "🏮 按 <b>E</b> 点亮「" + nearSpot.name + "」"
-      : "💬 按 <b>E</b> 和" + nearNpc.name.split(" · ")[0] + "聊聊";
-    act.textContent = nearSpot ? "点灯" : "对话";
+      : nearNpc
+        ? "💬 按 <b>E</b> 和" + nearNpc.name.split(" · ")[0] + "聊聊"
+        : "✦ 按 <b>E</b> 听「" + nearLandmark.name + "」的故事";
+    act.textContent = nearStamp ? "集章" : nearSpot ? "点灯" : "对话";
   } else {
     prompt.style.display = "none";
     act.textContent = dialogue ? "继续" : "点灯";
@@ -1096,15 +1645,21 @@ function update(dt) {
 
 /* ---------- 飘雪与前景虚化（景深） ---------- */
 const flakes = [], bokeh = [];
-for (let i = 0; i < 230; i++) flakes.push({ x: rnd(), y: rnd(), r: rr(0.8, 3.1), v: rr(26, 78), ph: rnd() * 9, layer: rnd() });
+for (let i = 0; i < 300; i++) {
+  const layer = rnd();   // 三层景深：远小慢淡 / 近大快亮
+  flakes.push({ x: rnd(), y: rnd(), r: 0.7 + layer * 2.9, v: 20 + layer * 66, ph: rnd() * 9, layer });
+}
 for (let i = 0; i < 20; i++) bokeh.push({ x: rnd(), y: rnd(), r: rr(16, 46), v: rr(7, 17), ph: rnd() * 9 });
 function drawSnow(dt, t) {
   ctx.fillStyle = "#ffffff";
   for (const f of flakes) {
-    f.y += f.v * dt / VH; f.x += Math.sin(t * 1.1 + f.ph) * 0.00045;
+    f.y += f.v * dt / VH; f.x += (Math.sin(t * 1.1 + f.ph) * 0.00045 + 0.00012 * f.layer);
     if (f.y > 1.02) { f.y = -0.02; f.x = rnd(); }
+    let fx = f.x * VW, fy2 = f.y * VH;
+    if (umbrella) { const dx = fx - VW/2, dy = fy2 - VH/2, d = Math.hypot(dx, dy);
+      if (d < 120 && d > 1) { fx += dx / d * (120 - d) * 0.85; fy2 += dy / d * (120 - d) * 0.5; } }
     ctx.globalAlpha = 0.28 + f.layer * 0.62;
-    ctx.beginPath(); ctx.arc(f.x * VW, f.y * VH, f.r, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(fx, fy2, f.r, 0, 7); ctx.fill();
   }
   ctx.globalAlpha = 1;
   /* 前景大雪虚化光斑 */
@@ -1118,7 +1673,7 @@ function drawSnow(dt, t) {
   }
 }
 function drawForegroundBlur(t) {
-  /* 前景虚化松枝 / 梅枝：HD-2D 景深框景 */
+  /* 前景虚化梅枝 / 垂柳帘：HD-2D 景深框景 */
   ctx.save();
   try { ctx.filter = "blur(5px)"; } catch (e) {}
   ctx.globalAlpha = 0.62;
@@ -1144,8 +1699,21 @@ function drawForegroundBlur(t) {
     }
   };
   branch(-30, -36, 1, "#12283c", true);            // 左上梅枝
-  branch(VW + 30, VH - 210, -1, "#0e2233", false); // 右下松枝
-  branch(-30, VH - 170, 1, "#0e2233", false);      // 左下松枝
+  /* 右上垂柳帘：柳条自画面上方垂落，带雪微摆 */
+  ctx.lineCap = "round";
+  for (let i = 0; i < 26; i++) {
+    const sx = VW - 330 + i * 14, len = 150 + Math.sin(i * 9.7) * 55;
+    const drift = Math.sin(t * 0.9 + i * 0.6) * 9;
+    ctx.strokeStyle = i % 2 ? "rgba(52,86,72,0.85)" : "rgba(74,112,92,0.85)";
+    ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(sx, -24);
+    ctx.quadraticCurveTo(sx + drift * 0.5, len * 0.55, sx + drift, len); ctx.stroke();
+    if (i % 2 === 0) {
+      ctx.strokeStyle = "rgba(235,245,255,0.7)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(sx + 3, -20);
+      ctx.quadraticCurveTo(sx + drift * 0.5 + 3, len * 0.5, sx + drift + 3, len * 0.8); ctx.stroke();
+    }
+  }
   ctx.restore();
 }
 
@@ -1159,7 +1727,7 @@ function drawMinimap() {
   mm.fillStyle = "#17456e";
   mm.beginPath(); mm.ellipse(LAKE.x * sx, LAKE.y * sy, LAKE.rx * sx, LAKE.ry * sy, 0, 0, 7); mm.fill();
   mm.strokeStyle = "rgba(220,235,248,0.75)"; mm.lineWidth = 4; mm.lineCap = "round";
-  [SUDI, BAI, ISLE_PATH].forEach(p => {
+  [SUDI, BAI, ISLE_PATH, HUXIN_PATH, WUGUI].forEach(p => {
     mm.beginPath(); mm.moveTo(p[0][0] * sx, p[0][1] * sy);
     p.slice(1).forEach(pt => mm.lineTo(pt[0] * sx, pt[1] * sy)); mm.stroke();
   });
@@ -1171,6 +1739,17 @@ function drawMinimap() {
   NPCS.forEach(n => {
     mm.fillStyle = "#9fd8b4";
     mm.beginPath(); mm.arc(n.x * sx, n.y * sy, 3.4, 0, 7); mm.fill();
+  });
+  LANDMARKS.forEach(l => {
+    mm.fillStyle = l.met ? "#c4a8ff" : "#6a5a9e";
+    mm.save(); mm.translate(l.x * sx, l.y * sy); mm.rotate(Math.PI / 4);
+    mm.fillRect(-3.4, -3.4, 6.8, 6.8); mm.restore();
+  });
+  STAMPS.forEach(st => { if (st.x && !st.got) { mm.fillStyle = "#ff9db4"; mm.beginPath(); mm.arc(st.x * sx, st.y * sy, 3.6, 0, 7); mm.fill(); } });
+  BOATS.forEach(b => {
+    const bp = boatPos(b);
+    mm.fillStyle = "#ffd98f";
+    mm.beginPath(); mm.arc(bp.x * sx, bp.y * sy, 2.8, 0, 7); mm.fill();
   });
   mm.fillStyle = "#ffffff";
   mm.beginPath(); mm.arc(player.x * sx, player.y * sy, 5, 0, 7); mm.fill();
@@ -1205,6 +1784,7 @@ function frame(now) {
   ctx.scale(zoom, zoom);
   ctx.translate(-camX + viewW / 2, -camY + viewH / 2);
   ctx.drawImage(bg, 0, 0);
+  drawLakeFx(t);
 
   /* 月亮与光晕（宝石山上空） */
   const mx2 = 1996, my2 = 128;
@@ -1225,6 +1805,20 @@ function frame(now) {
     b.kind === "pavilion" ? drawPavilion(b) :
     b.kind === "bell" ? drawBell(b) : drawHouse(b) }));
   SPOTS.forEach(s => ents.push({ y: s.y, draw: () => drawLanternPost(s, t) }));
+  LANDMARKS.forEach(l => ents.push({ y: l.y + (l.kind === "temple" ? 6 : 0), draw: () => drawLandmark(l, t) }));
+  STONE_LAMPS.forEach(p => ents.push({ y: p.y, draw: () => drawStoneLamp(p, t) }));
+  PROPS.forEach(p => ents.push({ y: p.y, draw: () => drawProp(p, t) }));
+  STAMPS.forEach(st => { if (st.x && !st.got) ents.push({ y: st.y, draw: () => {
+    const bobY = Math.sin(t * 2.6 + st.x) * 4;
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    const gl = ctx.createRadialGradient(st.x, st.y - 34 + bobY, 2, st.x, st.y - 34 + bobY, 52);
+    gl.addColorStop(0, "rgba(255,150,175,0.5)"); gl.addColorStop(1, "rgba(255,150,175,0)");
+    ctx.fillStyle = gl; ctx.fillRect(st.x - 54, st.y - 90 + bobY, 108, 108); ctx.restore();
+    ctx.fillStyle = "#c0392b"; ctx.beginPath(); ctx.roundRect(st.x - 15, st.y - 50 + bobY, 30, 30, 6); ctx.fill();
+    ctx.strokeStyle = "rgba(255,233,196,0.9)"; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = "#fff3da"; ctx.font = "700 16px 'Noto Serif SC',serif"; ctx.textAlign = "center";
+    ctx.fillText("章", st.x, st.y - 29 + bobY);
+  } }); });
   NPCS.forEach(n => ents.push({ y: n.y, draw: () => {
     drawPixelPerson(n.x, n.y, { coat: n.coat, hat: n.hat, scarf: n.scarf,
                                  face: player.x >= n.x ? 1 : -1, seed: n.x }, t);
@@ -1242,15 +1836,31 @@ function frame(now) {
     ctx.fillText(n.name.split(" · ")[0], n.x, n.y + 26);
     ctx.shadowBlur = 0;
   } }));
-  ents.push({ y: 640, draw: () => drawBoat(1668, 622, t, -1) });
-  ents.push({ y: 1210, draw: () => drawBoat(1452, 1196, t, 1) });
-  ents.push({ y: 470, draw: () => drawBoat(700, 560, t, 1) });
+  BOATS.forEach(b => { b.t += dt * b.speed; const bp = boatPos(b);
+    ents.push({ y: bp.y + 18, draw: () => drawBoatFx(b, t) }); });
   [[1162, 1062], [1250, 1092], [1338, 1062]].forEach(([x, y]) =>
     ents.push({ y, draw: () => drawStoneTower(x, y, t) }));
-  ents.push({ y: player.y, draw: () =>
+  ents.push({ y: player.y, draw: () => {
     drawPixelPerson(player.x, player.y,
       { coat: "#1f6f6b", hat: "#c0392b", scarf: "#e64533", face: player.face,
-        moving: player.moving, phase: player.phase, lantern: true }, t) });
+        moving: player.moving, phase: player.phase, lantern: true }, t);
+    if (umbrella) {   // 油纸伞:伞面雪花弹开
+      const ux = player.x - player.face * 6, uy = player.y - 78 + Math.sin(t * 2.2) * 2;
+      ctx.strokeStyle = "#5e4630"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(player.x - player.face * 12, player.y - 30); ctx.lineTo(ux, uy + 4); ctx.stroke();
+      const ug = ctx.createLinearGradient(ux - 52, uy, ux + 52, uy);
+      ug.addColorStop(0, "#d8e6ee"); ug.addColorStop(0.5, "#f4f8fa"); ug.addColorStop(1, "#b9cdd9");
+      ctx.fillStyle = ug;
+      ctx.beginPath(); ctx.moveTo(ux - 54, uy + 12);
+      ctx.quadraticCurveTo(ux, uy - 30, ux + 54, uy + 12);
+      ctx.quadraticCurveTo(ux + 27, uy + 2, ux, uy + 12);
+      ctx.quadraticCurveTo(ux - 27, uy + 2, ux - 54, uy + 12); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(120,90,60,0.65)"; ctx.lineWidth = 1.3;
+      for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(ux, uy - 16); ctx.lineTo(ux + i * 16, uy + 11); ctx.stroke(); }
+      ctx.fillStyle = "rgba(255,255,255,0.95)";
+      for (let i = 0; i < 7; i++) { const sx2 = ux - 42 + i * 14; ctx.beginPath(); ctx.ellipse(sx2, uy - 6 - Math.cos(i) * 4, 8, 3, 0, 0, 7); ctx.fill(); }
+    }
+  } });
   ents.sort((a, b) => a.y - b.y);
   for (const e of ents) {
     if (e.y < camY - viewH / 2 - 260 || e.y > camY + viewH / 2 + 160) continue;
@@ -1296,6 +1906,13 @@ function frame(now) {
     }
   }
 
+  /* 远景雾带:湖面冷雾缓慢横移,压远景突出暖灯(skill lighting snow 预设) */
+  for (let i = 0; i < 3; i++) {
+    const fy = VH * (0.30 + i * 0.17), off = Math.sin(t * 0.07 + i * 2.1) * VW * 0.08;
+    const fg = ctx.createLinearGradient(0, fy - 42, 0, fy + 42);
+    fg.addColorStop(0, "rgba(190,220,245,0)"); fg.addColorStop(0.5, "rgba(190,220,245," + (0.10 - i * 0.022) + ")"); fg.addColorStop(1, "rgba(190,220,245,0)");
+    ctx.fillStyle = fg; ctx.fillRect(off - VW * 0.1, fy - 42, VW * 1.2, 84);
+  }
   drawSnow(dt, t);
   drawForegroundBlur(t);
   if ((mmTick++ & 7) === 0) drawMinimap();
