@@ -80,71 +80,74 @@ body.touch #joy,body.touch #actBtn{display:block}
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(ax,ay,bx,by)=>Math.hypot(ax-bx,ay-by);
 let seed=20261221; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647; const rr=(a,b)=>a+rnd()*(b-a);
-const W=2400,H=1600,LAKE={x:1200,y:820,rx:780,ry:470};
-const SUDI = [[1010, 300], [960, 540], [975, 800], [945, 1060], [1000, 1330]];   // 苏堤
-const BAI  = [[2080, 430], [1750, 465], [1450, 495], [1180, 450], [1010, 360]]; // 白堤
-const ISLE_PATH = [[968, 905], [1100, 932], [1240, 948]];                       // 通往三潭小岛
-const HUXIN_PATH = [[975, 800], [1080, 748], [1175, 738], [1250, 732]];         // 踏雪汀步：阮公墩→湖心亭
-const HUXIN = { x: 1250, y: 725, r: 74 };                                      // 湖心亭小岛
-const RUANGONG = { x: 1080, y: 742, r: 52 };                                   // 阮公墩
-const DOCK = { x: 1562, y: 468, w: 76, h: 118 };                               // 船埠
-const WUGUI = [[742, 316], [600, 420], [470, 560], [400, 720], [430, 880]];    // 乌龟潭支线:曲院→茅家埠→水杉栈道(小众线)
-const WUGUI_POND = { x: 330, y: 760, rx: 150, ry: 210 };                       // 乌龟潭水面(不可走,栈道绕行)
-const ISLAND = { x: 1250, y: 950, r: 122 };
+const W=2400,H=1600,LAKE={x:1250,y:835,rx:750,ry:455};
+const SUDI = [[905, 370], [875, 560], [890, 800], [870, 1040], [910, 1285]];   // 苏堤:北岳庙曲院-南花港,纵贯偏西
+const BAI  = [[1910, 455], [1780, 470], [1630, 490], [1490, 505]]; // 白堤:东断桥-西平湖秋月接孤山
+const XILING = [[1265, 475], [1150, 455], [1040, 420]]; // 西泠桥:孤山西-北山街
+const YANGONG = [[765, 365], [705, 560], [655, 800], [685, 1040], [765, 1240]]; // 杨公堤:苏堤以西
+const ISLE_PATH = [[885, 1010], [1005, 1025], [1125, 1035]];                       // 通往三潭小岛
+const HUXIN_PATH = [[890, 800], [1000, 792], [1130, 782], [1245, 775]];         // 踏雪汀步：阮公墩→湖心亭
+const HUXIN = { x: 1280, y: 770, r: 70 };                                      // 湖心亭小岛
+const RUANGONG = { x: 1080, y: 785, r: 48 };                                   // 阮公墩
+const DOCK = { x: 1735, y: 512, w: 84, h: 88 };                               // 船埠
+const WUGUI = [[800, 400], [650, 520], [520, 680], [475, 850], [560, 1020], [760, 1180]];    // 乌龟潭支线:曲院→茅家埠→水杉栈道(小众线)
+const WUGUI_POND = { x: 400, y: 860, rx: 130, ry: 190 };                       // 乌龟潭水面(不可走,栈道绕行)
+const ISLAND = { x: 1180, y: 1045, r: 115 }; // 小瀛洲(三潭印月)外湖西南
+const GUSHAN = { x: 1360, y: 445, r: 105 }; // 孤山:北里湖/外湖之间天然岛
 
 
 const SPOTS = [
-  { name: "断桥残雪", x: 1720, y: 428, line: "桥面雪未化，桥下水先知春。",
+  { name: "断桥残雪", x: 1855, y: 460, line: "桥面雪未化，桥下水先知春。",
     poem: "「断桥桥不断，残雪雪未残」", intro: "西湖十景之首。雪后桥面阳面先化、阴面留白，远远看去桥像断了一截。白娘子与许仙的传说，也从这座桥开始。" },
-  { name: "雷峰夕照", x: 712,  y: 1308, line: "塔影沉湖，最后一抹光留给雪。",
+  { name: "雷峰夕照", x: 1265,  y: 1315, line: "塔影沉湖，最后一抹光留给雪。",
     poem: "「雷峰夕照映湖光，塔影沉沉入水长」", intro: "雷峰塔始建于五代吴越国，传说镇着白娘子。旧塔1924年倒塌，如今的塔是2002年在原址重建的，塔基还留着老砖。" },
-  { name: "苏堤春晓", x: 1018, y: 742, line: "六桥烟柳，雪里先醒一枝。",
+  { name: "苏堤春晓", x: 930, y: 720, line: "六桥烟柳，雪里先醒一枝。",
     poem: "「六桥烟柳晓风轻，苏堤春色最先行」", intro: "苏东坡任杭州知州时疏浚西湖，用挖出的淤泥筑成这条长堤，堤上六座桥。春天柳绿桃红，是西湖最早醒来的地方。" },
-  { name: "曲院风荷", x: 742,  y: 330, line: "残荷听雪，池面浮着月光。",
+  { name: "曲院风荷", x: 795,  y: 405, line: "残荷听雪，池面浮着月光。",
     poem: "「曲院风荷香满湖，红衣翠盖映清波」", intro: "南宋时这里是官家酿酒作坊，荷香混着酒香。夏天满池荷花，冬天只剩残荷听雪，别有一番清瘦。" },
-  { name: "平湖秋月", x: 1186, y: 318, line: "湖天一色，月亮落在雪上。",
+  { name: "平湖秋月", x: 1475, y: 525, line: "湖天一色，月亮落在雪上。",
     poem: "「平湖秋月水连天，月色溶溶照玉盘」", intro: "孤山南麓临湖的平台，湖面最开阔处。秋夜月亮升起，水天一色；雪夜里，月亮落在雪上也一样亮。" },
-  { name: "花港观鱼", x: 848,  y: 1248, line: "红鱼潜底，灯影替它游。",
+  { name: "花港观鱼", x: 790,  y: 1215, line: "红鱼潜底，灯影替它游。",
     poem: "「花港观鱼乐趣多，红鳞戏水映清波」", intro: "花家山下的一道港湾，池中养着上千条红鲤鱼。冬天鱼躲深水，灯影落下去，倒像一串红灯笼在游。" },
-  { name: "柳浪闻莺", x: 1768, y: 1212, line: "柳枝垂雪，莺声藏在灯里。",
+  { name: "柳浪闻莺", x: 1840, y: 1235, line: "柳枝垂雪，莺声藏在灯里。",
     poem: "「柳浪闻莺翠色深，黄莺啼处柳阴阴」", intro: "南宋御花园旧址，柳树成林。春日柳浪翻滚、黄莺啼鸣；雪夜柳枝垂雪，莺声都藏进灯里了。" },
-  { name: "三潭印月", x: 1250, y: 918, line: "三潭点烛，一湖碎银。",
+  { name: "三潭印月", x: 1180, y: 1015, line: "三潭点烛，一湖碎银。",
     poem: "「三潭印月夜朦胧，烛光月影共玲珑」", intro: "湖中三座石塔，塔身有五个小洞。中秋夜在塔里点上蜡烛，烛光、月光、湖光一起碎成满湖银子。人民币一元纸币背面就是它。" },
-  { name: "南屏晚钟", x: 1096, y: 1386, line: "钟声过雪，惊起一湖静。",
+  { name: "南屏晚钟", x: 1350, y: 1335, line: "钟声过雪，惊起一湖静。",
     poem: "「南屏晚钟声悠远，净慈寺里暮云深」", intro: "净慈寺的铜钟重一万多斤，傍晚敲响，钟声在南屏山与湖面之间来回撞。济公当年就在这座寺里出家。" },
-  { name: "双峰插云", x: 428,  y: 512, line: "南北双峰，雪线齐眉。",
+  { name: "双峰插云", x: 360,  y: 540, line: "南北双峰，雪线齐眉。",
     poem: "「双峰插云入碧霄，南北高峰相对遥」", intro: "南高峰与北高峰隔湖相对，雨后云雾缠腰，峰尖像插进云里。雪天两峰雪线齐眉，远远就能望见。" },
-  { name: "宝石流霞", x: 2032, y: 316, line: "保俶塔下，霞光凝成灯。",
+  { name: "宝石流霞", x: 1660, y: 330, line: "保俶塔下，霞光凝成灯。",
     poem: "「宝石流霞映碧天，保俶塔影入湖烟」", intro: "宝石山上岩石含铁，阳光下泛红光，像宝石一样。山顶保俶塔是吴越国钱弘俶进京时百姓为他祈福所建，杭州人叫它「保叔塔」。" },
-  { name: "满陇桂雨", x: 556,  y: 1064, line: "桂香未散，雪落满陇。",
+  { name: "满陇桂雨", x: 560,  y: 1175, line: "桂香未散，雪落满陇。",
     poem: "「满陇桂雨香如海，金粟纷纷落满阶」", intro: "满觉陇村七千多株桂花树，中秋前后桂花如雨落下，香飘十里。雪落满陇时，桂香还藏在衣袖里。" },
 ];
 SPOTS.forEach(s => { s.lit = false; s.flick = rnd() * 10; });
 
 /* ---------- 隐藏集章点(小红书机位/小众线) ---------- */
 const STAMPS = [
-  { id:"wugui", name:"乌龟潭手摇船", x:430, y:880, got:false,
+  { id:"wugui", name:"乌龟潭手摇船", x:525, y:1065, got:false,
     line:"水杉立在雪水里，野鸭把月亮踩碎又拼好。", intro:"小红书上的小众秘境:马家湾码头手划船进乌龟潭,避开断桥人潮。雪夜栈道尽头,只有水鸟和你。" },
-  { id:"changqiao", name:"长桥雷峰同框", x:1868, y:1330, got:false,
+  { id:"changqiao", name:"长桥雷峰同框", x:1730, y:1325, got:false,
     line:"长桥不长,塔影正好落进画框。", intro:"长桥公园是拍雷峰塔的经典机位,日落时塔与桥同框。雪夜没有日落,塔灯替夕阳值班。" },
-  { id:"bus1314", name:"1314路站牌", x:470, y:196, got:false,
+  { id:"bus1314", name:"1314路站牌", x:1715, y:1362, got:false,
     line:"1314,一生一世,下一站灵隐。", intro:"去灵隐的1314路公交,被杭州人叫作爱情线。站牌积雪,末班车已经开走,故事留到明天。" },
   { id:"umbrella", name:"断桥借伞", x:0, y:0, got:false,
     line:"伞借出去了,雪就绕着人走。", intro:"白娘子与许仙断桥借伞的传说,今夜换你做主角。伞下雪花绕行,十二灯亮后去雷峰塔下还伞。" },
 ];
 /* ---------- NPC ---------- */
 const NPCS = [
-  { name: "老船夫 · 阿水伯", x: 1600, y: 548, coat: "#42566a", hat: "#c9a86a", scarf: "#8a4b3a", met: false,
+  { name: "老船夫 · 阿水伯", x: 1700, y: 590, coat: "#42566a", hat: "#c9a86a", scarf: "#8a4b3a", met: false,
     lines: ["后生，雪夜提灯走西湖，你是头一个。船今夜不开了，湖面结了层薄冰，月亮在冰上走。",
             "断桥那盏先点，顺着白堤往西，苏堤六桥一座座过去。记住，灯亮了，路就短了。",
             "三潭印月在湖心小岛上，苏堤中段有条小路通过去。别怕，冰面下有鱼给你领路。"] },
-  { name: "卖桂花糕的阿婆", x: 992, y: 1128, coat: "#7d4a5e", hat: "#e8dcc2", scarf: "#c0392b", met: false,
+  { name: "卖桂花糕的阿婆", x: 955, y: 1105, coat: "#7d4a5e", hat: "#e8dcc2", scarf: "#c0392b", met: false,
     lines: ["囡囡，吃块桂花糕再走。满陇桂雨那盏灯啊，年年都是我先闻到香，才看见光。",
             "花港的鱼冬天躲在深水里，你把灯点亮，它们就游到灯影底下来，像一串红灯笼。",
             "点完十二盏，记得回头看一眼——整个西湖，会像一碗热气腾腾的桂花汤圆。"] },
-  { name: "白衣女子", x: 1886, y: 486, coat: "#b9c9d8", hat: "#dfe9f2", scarf: "#7fa8c0", met: false, lady: true,
+  { name: "白衣女子", x: 1895, y: 505, coat: "#b9c9d8", hat: "#dfe9f2", scarf: "#7fa8c0", met: false, lady: true,
     lines: ["公子,雪下得这样大,你提一盏灯,要去哪里?"] },
-  { name: "守塔人 · 沈师傅", x: 742, y: 1228, coat: "#3e5c50", hat: "#33475e", scarf: "#d99a4e", met: false,
+  { name: "守塔人 · 沈师傅", x: 1315, y: 1285, coat: "#3e5c50", hat: "#33475e", scarf: "#d99a4e", met: false,
     lines: ["雷峰塔我守了三十年。夕照没了，还有雪照，塔影落在湖里，一样好看。",
             "南屏晚钟那盏在南边山脚，钟声响的时候，雪会从松枝上簌簌往下掉。",
             "年轻人，灯不在多，在一盏一盏亲自走过去点。十二盏点完，这夜就是你的了。"] },
@@ -153,39 +156,39 @@ const NPCS = [
 
 /* ---------- 九处地标（可驻足对话，集齐故事） ---------- */
 const LANDMARKS = [
-  { name: "岳王庙", x: 620, y: 238, kind: "temple", label: "岳王庙", met: false,
+  { name: "岳王庙", x: 755, y: 285, kind: "temple", label: "岳王庙", met: false,
     lines: ["岳王庙供的是岳飞。庙里那副对联写得硬气：「青山有幸埋忠骨，白铁无辜铸佞臣。」",
             "岳飞墓就在庙后，墓前跪着秦桧等四人的铁像，跪了几百年。杭州人过年吃油条，传说吃的就是「油炸桧」。",
             "雪夜里庙门前的灯还亮着。忠骨埋青山，灯火照人心。"] },
-  { name: "苏小小墓", x: 1035, y: 330, kind: "tomb", label: "苏小小墓", met: false,
+  { name: "苏小小墓", x: 1125, y: 430, kind: "tomb", label: "苏小小墓", met: false,
     lines: ["苏小小是南齐时钱塘名妓，传说她说「妾乘油壁车，郎骑青骢马」，死后葬在西泠桥畔。",
             "墓亭的楹联是后人题的：「湖山此地曾埋玉，花月其人可铸金。」一座小墓，惹得历代文人来凭吊。",
             "雪落在墓亭的瓦上，像一句没说完的话。"] },
-  { name: "孤山", x: 1330, y: 222, kind: "stele", label: "孤山", met: false,
+  { name: "孤山", x: 1360, y: 415, kind: "stele", label: "孤山", met: false,
     lines: ["孤山是西湖里最大的岛，山不高，却住过林和靖——梅妻鹤子，二十年不进城。",
             "山上还有西泠印社、浙江省博物馆。白居易、苏东坡都爱来这儿，诗里写了一遍又一遍。",
             "雪夜孤山不孤，梅花正开，灯下看最有精神。"] },
-  { name: "宝石山 · 保俶塔", x: 2085, y: 300, kind: "stele", label: "保俶塔", met: false,
+  { name: "宝石山 · 保俶塔", x: 1660, y: 300, kind: "stele", label: "保俶塔", met: false,
     lines: ["保俶塔建于五代吴越国。钱弘俶去汴京朝见，百姓怕他回不来，建塔为他祈福，所以叫「保俶」，杭州话读成「保叔」。",
             "塔身细长，像一支笔插在宝石山顶。爬到塔下，整个西湖和杭州城都在脚下。",
             "雪夜塔尖那点光，是给夜归人留的。"] },
-  { name: "白堤", x: 1490, y: 452, kind: "stele", label: "白堤", met: false,
+  { name: "白堤", x: 1650, y: 478, kind: "stele", label: "白堤", met: false,
     lines: ["白堤原叫白沙堤，白居易任杭州刺史时主持修筑。后来人纪念他，干脆叫白堤。",
             "白居易写过：「最爱湖东行不足，绿杨阴里白沙堤。」一千多年过去，这条堤还是西湖最热闹的路。",
             "雪夜白堤人少，脚印一串，正好慢慢走。"] },
-  { name: "湖心亭", x: 1250, y: 712, kind: "pavilion", label: "湖心亭", met: false,
+  { name: "湖心亭", x: 1280, y: 755, kind: "pavilion", label: "湖心亭", met: false,
     lines: ["湖心亭在西湖正中央，明代就有了。张岱雪夜泛舟到此，写下《湖心亭看雪》：「雾凇沆砀，天与云与山与水，上下一白。」",
             "他在亭里遇见两个金陵人，一起喝了三大杯。湖心亭的雪，要配热酒和知己。",
             "你今夜提灯走到湖心，也算与古人同席了。"] },
-  { name: "阮公墩", x: 1080, y: 730, kind: "stele", label: "阮公墩", met: false,
+  { name: "阮公墩", x: 1080, y: 770, kind: "stele", label: "阮公墩", met: false,
     lines: ["阮公墩是西湖三岛之一，清代巡抚阮元疏浚西湖时堆成的，百姓感念他，就叫阮公墩。",
             "岛上竹木清幽，不像湖心亭热闹。懂西湖的人，爱来这里躲清静。",
             "雪落竹叶，簌簌有声，是湖上最小的一场雪。"] },
-  { name: "长桥", x: 1800, y: 1270, kind: "bridge", label: "长桥", met: false,
+  { name: "长桥", x: 1730, y: 1285, kind: "bridge", label: "长桥", met: false,
     lines: ["长桥不长，名气却大。传说梁山伯与祝英台十八相送，在这里来回走了十八里，依依不舍。",
             "杭州有句老话：「断桥不断，长桥不长，孤山不孤。」三处地名，全是反着说的。",
             "雪夜长桥，适合慢慢走，适合想一个人。"] },
-  { name: "钱王祠", x: 2060, y: 1240, kind: "temple", label: "钱王祠", met: false,
+  { name: "钱王祠", x: 1965, y: 1245, kind: "temple", label: "钱王祠", met: false,
     lines: ["钱王祠供的是吴越国王钱镠。五代乱世，他保境安民、修海塘、浚西湖，杭州能成「人间天堂」，他打了地基。",
             "祠前那句「陌上花开，可缓缓归矣」，是钱镠写给王妃的信。铁汉柔情，传了一千年。",
             "雪夜祠门灯暖，陌上花还没开，归人已经在路上了。"] },
@@ -198,14 +201,15 @@ function inLake(x,y,pad=0){const dx=(x-LAKE.x)/(LAKE.rx+pad),dy=(y-LAKE.y)/(LAKE
 function walkable(x,y){
   if(x<46||x>W-46||y<60||y>H-46)return false;
   if(dist(x,y,ISLAND.x,ISLAND.y)<ISLAND.r)return true;
+  if(dist(x,y,GUSHAN.x,GUSHAN.y)<GUSHAN.r)return true;
   if(dist(x,y,HUXIN.x,HUXIN.y)<HUXIN.r)return true;
   if(dist(x,y,RUANGONG.x,RUANGONG.y)<RUANGONG.r)return true;
   if(x>DOCK.x&&x<DOCK.x+DOCK.w&&y>DOCK.y&&y<DOCK.y+DOCK.h)return true;
-  if(distToPath(x,y,SUDI)<46||distToPath(x,y,BAI)<40||distToPath(x,y,ISLE_PATH)<30||distToPath(x,y,HUXIN_PATH)<26||distToPath(x,y,WUGUI)<34)return true;
+  if(distToPath(x,y,SUDI)<46||distToPath(x,y,BAI)<40||distToPath(x,y,XILING)<34||distToPath(x,y,YANGONG)<36||distToPath(x,y,ISLE_PATH)<30||distToPath(x,y,HUXIN_PATH)<26||distToPath(x,y,WUGUI)<34)return true;
   {const dx=(x-WUGUI_POND.x)/WUGUI_POND.rx,dy=(y-WUGUI_POND.y)/WUGUI_POND.ry;if(dx*dx+dy*dy<1)return false}
   return !inLake(x,y,-14);
 }
-const OBSTACLES=[{x:560,y:1352,r:78},{x:2132,y:238,r:44},{x:1096,y:1462,r:66}];
+const OBSTACLES=[{x:1265,y:1460,r:78},{x:1660,y:285,r:44},{x:1385,y:1465,r:66}];
 SPOTS.forEach(s=>OBSTACLES.push({x:s.x,y:s.y,r:15}));
 NPCS.forEach(n=>OBSTACLES.push({x:n.x,y:n.y,r:17}));
 LANDMARKS.forEach(l=>OBSTACLES.push({x:l.x,y:l.y,r:l.kind==="temple"?56:14}));
@@ -222,13 +226,13 @@ function blockedAt(x,y,pr=14){
   }
   return false;
 }
-/* 1314 公交路线：北岸沿湖路，东→西往灵隐，折线沿路（不穿建筑走廊已清房） */
-const BUS_ROUTE=[[1850,282],[1750,284],[1650,300],[1420,318],[1280,282],[1150,272],[1000,272],[760,274],[470,278],[320,286]];
+/* 1314 公交路线：一公园→柳浪→长桥→雷峰塔→太子湾→满觉陇方向，南山路沿湖（走廊清房） */
+const BUS_ROUTE=[[2220,1325],[2050,1335],[1900,1345],[1730,1368],[1520,1362],[1300,1378],[1080,1362],[920,1395],[720,1430]];
 /* 游船航线：全部航点落在开阔水面，避岛/堤/船埠（inWater 断言见自测） */
 const BOAT_ROUTES=[
- [[1500,700],[1750,760],[1820,980],[1600,1100],[1480,1020],[1440,840]],
- [[1045,1165],[1280,1240],[1500,1170],[1340,1110]],
- [[295,655],[350,735],[345,840],[295,885],[240,840],[235,735]],
+ [[1550,700],[1800,780],[1850,1000],[1650,1120],[1480,1030],[1460,830]],
+ [[1380,1180],[1550,1150],[1600,1020],[1480,1000]],
+ [[400,745],[430,815],[425,920],[400,975],[355,920],[355,815]],
 ];
 function inWater(x,y){
   const dx=(x-LAKE.x)/(LAKE.rx-45),dy=(y-LAKE.y)/(LAKE.ry-45);
@@ -236,13 +240,14 @@ function inWater(x,y){
   if(dist(x,y,ISLAND.x,ISLAND.y)<ISLAND.r+38)return false;
   if(dist(x,y,HUXIN.x,HUXIN.y)<HUXIN.r+38)return false;
   if(dist(x,y,RUANGONG.x,RUANGONG.y)<RUANGONG.r+38)return false;
-  if(distToPath(x,y,SUDI)<58||distToPath(x,y,BAI)<58)return false;
+  if(dist(x,y,GUSHAN.x,GUSHAN.y)<GUSHAN.r+38)return false;
+  if(distToPath(x,y,SUDI)<58||distToPath(x,y,BAI)<58||distToPath(x,y,XILING)<52||distToPath(x,y,YANGONG)<52)return false;
   if(distToPath(x,y,ISLE_PATH)<48||distToPath(x,y,HUXIN_PATH)<48)return false;
   if(x>DOCK.x-35&&x<DOCK.x+DOCK.w+35&&y>DOCK.y-35&&y<DOCK.y+DOCK.h+35)return false;
   return true;
 }
-function inPond(x,y){const dx=(x-WUGUI_POND.x)/118,dy=(y-WUGUI_POND.y)/178;
-  return dx*dx+dy*dy<1&&distToPath(x,y,WUGUI)>42}
+function inPond(x,y){const dx=(x-WUGUI_POND.x)/(WUGUI_POND.rx-18),dy=(y-WUGUI_POND.y)/(WUGUI_POND.ry-18);
+  return dx*dx+dy*dy<1&&distToPath(x,y,WUGUI)>40}
 const __curveCache=new Map();
 function boatPosAt(route,t,closed=true){
   const k=route+(closed?"c":"o");
@@ -264,19 +269,19 @@ function polyPosAt(path,t){
 const busPosAt=t=>polyPosAt(BUS_ROUTE,t);
 /* 打卡机位（小红书出片点） */
 const PHOTOS=[
- {name:"断桥借伞同框",x:1812,y:452,icon:"🌉",cap:"断桥残雪，白衣女子在桥头。这一帧，传说开始的地方。"},
- {name:"孤山路转角",x:1306,y:352,icon:"🌸",cap:"孤山路转角，梅花与湖同框，杭州人私藏的转弯。"},
- {name:"曲院风荷金鱼缸",x:700,y:366,icon:"🐠",cap:"金鱼缸机位：残荷、红鱼、亭子，夏天的出片点冬天也好看。"},
- {name:"苏堤六桥烟雪",x:968,y:640,icon:"🌫️",cap:"苏堤六桥，雪雾里一座接一座，像走在画的留白里。"},
- {name:"三潭印月一元纸币",x:1250,y:1004,icon:"💴",cap:"举起一元纸币，三座石塔正好对上。人民币同款机位。"},
- {name:"平湖秋月湖面月亮",x:1186,y:392,icon:"🌕",cap:"湖面最开阔处，月亮落在雪上，碎成一湖银子。"},
- {name:"满觉陇桂花雨",x:596,y:1020,icon:"🌼",cap:"满陇桂雨，桂花如雨。雪夜里，香比光先到。"},
- {name:"长桥雷峰同框",x:1868,y:1330,icon:"🌇",cap:"长桥不长，雷峰塔正好落进画框。塔灯替夕阳值班。"},
+ {name:"断桥借伞同框",x:1930,y:465,icon:"🌉",cap:"断桥残雪，白衣女子在桥头。这一帧，传说开始的地方。"},
+ {name:"孤山路转角",x:1430,y:470,icon:"🌸",cap:"孤山路转角，梅花与湖同框，杭州人私藏的转弯。"},
+ {name:"曲院风荷金鱼缸",x:765,y:445,icon:"🐠",cap:"金鱼缸机位：残荷、红鱼、亭子，夏天的出片点冬天也好看。"},
+ {name:"苏堤六桥烟雪",x:885,y:650,icon:"🌫️",cap:"苏堤六桥，雪雾里一座接一座，像走在画的留白里。"},
+ {name:"三潭印月一元纸币",x:1180,y:1105,icon:"💴",cap:"举起一元纸币，三座石塔正好对上。人民币同款机位。"},
+ {name:"平湖秋月湖面月亮",x:1525,y:565,icon:"🌕",cap:"湖面最开阔处，月亮落在雪上，碎成一湖银子。"},
+ {name:"满觉陇桂花雨",x:600,y:1140,icon:"🌼",cap:"满陇桂雨，桂花如雨。雪夜里，香比光先到。"},
+ {name:"长桥雷峰同框",x:1730,y:1325,icon:"🌇",cap:"长桥不长，雷峰塔正好落进画框。塔灯替夕阳值班。"},
 ];
 PHOTOS.forEach(p=>p.got=false);
 /* 不走回头路主环线顺序（十二灯游览序） */
 const ROUTE=["宝石流霞","断桥残雪","平湖秋月","曲院风荷","双峰插云","苏堤春晓","三潭印月","花港观鱼","满陇桂雨","雷峰夕照","南屏晚钟","柳浪闻莺"];
-const ROUTE_PTS=[[2032,316],[1720,428],[1186,318],[742,316],[428,512],[1018,742],[1250,918],[848,1248],[556,1064],[712,1308],[1096,1386],[1768,1212],[1886,486]];
+const ROUTE_PTS=[[1660,330],[1855,460],[1475,525],[795,405],[360,540],[930,720],[1180,1015],[790,1215],[560,1175],[1265,1315],[1350,1335],[1840,1235],[1895,505]];
 /* ---------- Three 场景 ---------- */
 const S=1/20, X=x=>(x-1200)*S, Z=y=>(y-800)*S;
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -425,12 +430,12 @@ function groundTexture(){
   g.fillStyle="#16334f";g.beginPath();g.ellipse(px(WUGUI_POND.x),py(WUGUI_POND.y),WUGUI_POND.rx*sx,WUGUI_POND.ry*sy,0,0,7);g.fill();
   g.strokeStyle="rgba(240,248,255,.7)";g.lineWidth=5;g.stroke();
   // 岛
-  [[ISLAND.x,ISLAND.y,ISLAND.r],[HUXIN.x,HUXIN.y,HUXIN.r],[RUANGONG.x,RUANGONG.y,RUANGONG.r]].forEach(a=>{
+  [[ISLAND.x,ISLAND.y,ISLAND.r],[HUXIN.x,HUXIN.y,HUXIN.r],[RUANGONG.x,RUANGONG.y,RUANGONG.r],[GUSHAN.x,GUSHAN.y,GUSHAN.r]].forEach(a=>{
     g.fillStyle="#829cb4";g.beginPath();g.arc(px(a[0]),py(a[1]),a[2]*sx,0,7);g.fill();
     g.strokeStyle="rgba(240,248,255,.9)";g.lineWidth=5;g.stroke();});
   // 堤路
   const path=(p,w,col)=>{g.strokeStyle=col;g.lineCap="round";g.lineJoin="round";g.lineWidth=w*sx;g.beginPath();p.forEach((q,i)=>i?g.lineTo(px(q[0]),py(q[1])):g.moveTo(px(q[0]),py(q[1])));g.stroke()};
-  path(SUDI,98,"#7a92ab");path(BAI,86,"#7a92ab");path(ISLE_PATH,62,"#829cb4");path(HUXIN_PATH,48,"#7a92ab");path(WUGUI,66,"#5c5244");
+  path(SUDI,98,"#7a92ab");path(BAI,86,"#7a92ab");path(XILING,66,"#7a92ab");path(YANGONG,72,"#5c6a5e");path(ISLE_PATH,62,"#829cb4");path(HUXIN_PATH,48,"#7a92ab");path(WUGUI,66,"#5c5244");
   // 石板铺装：沿堤路逐块画板缝与雪迹
   const slabs=(pts,w)=>{for(let i=0;i<pts.length-1;i++){const[x1,y1]=pts[i],[x2,y2]=pts[i+1];
     const len=dist(x1,y1,x2,y2),ang=Math.atan2(y2-y1,x2-x1);
@@ -453,7 +458,7 @@ function groundTexture(){
     g.ellipse(px(x),py(y)-2,rr(3,7)*sx,2*sx,a,0,7);g.fill()}
   // 北岸/南山路
   path([[240,240],[900,215],[1500,225],[2250,250]],58,"#90a8be");slabs([[240,240],[900,215],[1500,225],[2250,250]],54);
-  path([[300,1400],[1000,1430],[1700,1400],[2280,1330]],58,"#90a8be");slabs([[300,1400],[1000,1430],[1700,1400],[2280,1330]],54);
+  path([[650,1430],[950,1395],[1300,1405],[1730,1365],[2050,1335],[2300,1315]],58,"#90a8be");slabs([[650,1430],[950,1395],[1300,1405],[1730,1365],[2050,1335],[2300,1315]],54);
   g.fillStyle="#7a6a4e";g.fillRect(px(DOCK.x),py(DOCK.y),DOCK.w*sx,DOCK.h*sy);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t;
 }
@@ -481,7 +486,7 @@ function hill(x,y,r,h,col=0x2a4258){
   cap.position.set(X(x),h-h*.2-.4,Z(y));cap.rotation.y=m.rotation.y;scene.add(cap);return m;
 }
 hill(330,430,17,15);hill(300,1080,19,17);hill(180,760,15,12);hill(340,1740,15,9);hill(1150,1760,17,10);
-hill(1980,1740,15,8);hill(2280,700,15,12);hill(2260,220,14,11);hill(150,220,14,11);hill(760,30,14,8,0x41617a);hill(1650,20,15,8,0x41617a);
+hill(1980,1740,15,8);hill(2280,700,15,12);hill(2260,220,14,11);hill(150,220,14,11);hill(1660,205,14,10,0x41617a);hill(760,30,14,8,0x41617a);hill(1265,1520,15,9,0x41617a);
 /* ---------- 建筑 ---------- */
 function signTex(text,bg="#3a2a1c",fg="#ffd98f"){
   const c=document.createElement("canvas");c.width=256;c.height=80;const g=c.getContext("2d");
@@ -695,7 +700,7 @@ function placeSprite(name,x,y,h,opt={}){
 }
 /* 交叉面植被（3 面），降饱和靠 tint */
 function crossSprite(name,x,y,h,tint){
-  if(distToPath(x,y,BUS_ROUTE)<58)return new THREE.Group(); /* 公交走廊不种树 */
+  if(distToPath(x,y,BUS_ROUTE)<95)return new THREE.Group(); /* 公交走廊不种树 */
   if([...SPOTS,...NPCS,...PHOTOS].some(o=>dist(x,y,o.x,o.y)<52))return new THREE.Group();
   addCircle(x,y,9,"tree:"+name);
   const asp=SPR_ASPECT[name]||1,w=h*asp,g=new THREE.Group();
@@ -752,8 +757,10 @@ ribbon(BAI,92,"stone_road",.55,0x8ba2ba);
 ribbon(ISLE_PATH,64,"stone_road",.6,0x8299b0);
 ribbon(HUXIN_PATH,52,"stone_road",.6,0x8299b0);
 ribbon(WUGUI,70,"wood_plank",.5,0x9a8468);
+ribbon(XILING,66,"stone_road",.55,0x8ba2ba);
+ribbon(YANGONG,72,"stone_road",.55,0x7e968a);
 ribbon([[240,240],[900,215],[1500,225],[2250,250]],86,"stone_road",.55,0x8ba2ba);
-ribbon([[300,1400],[1000,1430],[1700,1400],[2280,1330]],94,"stone_road",.55,0x8ba2ba);
+ribbon([[650,1430],[950,1395],[1300,1405],[1730,1365],[2050,1335],[2300,1315]],94,"stone_road",.55,0x8ba2ba);
 /* 雪地覆盖层（湖外大面，透明边缘靠湖面与堤路盖住）：压暗+密纹，去平亮 */
 {const snow=new THREE.Mesh(new THREE.PlaneGeometry(W*S,H*S),
    new THREE.MeshLambertMaterial({map:texRepeat("snow_ground",64,44),color:0x42586e,transparent:true,opacity:.55}));
@@ -803,7 +810,7 @@ shoreBand(LAKE.x,LAKE.y,LAKE.rx-14,LAKE.ry-14,0x8fb4d8,.2,.09);   /* 浅水泡�
 shoreBand(LAKE.x,LAKE.y,LAKE.rx+30,LAKE.ry+30,0x2c4258,.34,.03);  /* 湿岸暗带 */
 shoreBand(WUGUI_POND.x,WUGUI_POND.y,WUGUI_POND.rx-10,WUGUI_POND.ry-10,0x8fb4d8,.18,.09);
 /* 岛面石砌圆盘 */
-[[ISLAND.x,ISLAND.y,ISLAND.r],[HUXIN.x,HUXIN.y,HUXIN.r],[RUANGONG.x,RUANGONG.y,RUANGONG.r]].forEach(a=>{
+[[ISLAND.x,ISLAND.y,ISLAND.r],[HUXIN.x,HUXIN.y,HUXIN.r],[RUANGONG.x,RUANGONG.y,RUANGONG.r],[GUSHAN.x,GUSHAN.y,GUSHAN.r]].forEach(a=>{
   const d=new THREE.Mesh(new THREE.CircleGeometry(a[2]*S,40),
     new THREE.MeshLambertMaterial({map:texRepeat("stone_road",5,5),color:0x93a9c0,emissive:0x0d1620}));
   d.rotation.x=-Math.PI/2;d.position.set(X(a[0]),.09,Z(a[1]));d.receiveShadow=true;scene.add(d);
@@ -812,14 +819,16 @@ shoreBand(WUGUI_POND.x,WUGUI_POND.y,WUGUI_POND.rx-10,WUGUI_POND.ry-10,0x8fb4d8,.
   rim.rotation.x=Math.PI/2;rim.scale.z=.6;rim.position.set(X(a[0]),.08,Z(a[1]));scene.add(rim);
 });
 /* 月光光柱（湖面） */
-lightColumn(1330,560,7,26,.3,0xcfe4ff);
-lightColumn(1150,700,4.5,18,.22,0xcfe4ff);
+lightColumn(1500,620,7,26,.3,0xcfe4ff);
+lightColumn(1280,700,4.5,18,.22,0xcfe4ff);
 
 /* ---- 建筑/地标：sprite 立牌替换程序化件 ---- */
 const HOUSE_KINDS=["minju_a","minju_b","minju_a","teahouse","minju_b","wine_house"];
 house=function(x,y,opt={}){
   /* 北岸路走廊清房：普通民居退到路北，茶馆/酒家临街保留（公交从门前过） */
-  if(y>185&&y<295&&x>200&&x<2250&&!(x===760&&y===238)&&!(x===1620&&y===240))y=192+(Math.abs(Math.round(x*7))%20);
+  if(y>185&&y<295&&x>200&&x<2250&&!(x===1180&&y===315))y=192+(Math.abs(Math.round(x*7))%20);
+  if(distToPath(x,y,BUS_ROUTE)<100)y+=118; /* 南山路1314走廊清房 */
+  if(y>1300&&x>1080&&x<1480&&distToPath(x,y,BUS_ROUTE)<150)y=1545; /* 雷峰/净慈周边留空 */
   let kind=opt.kind;
   if(!kind){
     if(opt.sign==="茶馆")kind="teahouse";
@@ -831,7 +840,7 @@ house=function(x,y,opt={}){
     tint:[0xd9e4f2,0xcdd9ea,0xe6ddca][Math.floor(rnd()*3)]});
   addBox(x,y-8,h*(SPR_ASPECT[kind]||1)*20*.36,16,"house:"+(opt.sign||kind));
   /* 门前小件加密：酒坛木桶 / 招牌 / 灯笼串（按概率）；临公交走廊改放屋后 */
-  const propY=distToPath(x,y+66,BUS_ROUTE)>82?y+66:y-62;
+  const propY=distToPath(x,y+66,BUS_ROUTE)>115?y+66:y-62;
   const r=rnd();
   if(r<.4){const px=x+rr(-70,70);placeSprite("barrel_wine_jars",px,propY,1.7,{shadowD:.8});addCircle(px,propY,11,"barrel");}
   else if(r<.58){const px=x+rr(-80,80);placeSprite("stall",px,propY+4,3.9,{glow:3.4,glowOp:.5,pool:.34});addBox(px,propY-4,30,16,"stall");}
@@ -845,7 +854,7 @@ temple=function(x,y,w=9,label){
   if(label){const s=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.82),
       new THREE.MeshBasicMaterial({map:signTex(label,"#5e2018","#ffe2ae")}));
     s.position.set(0,w*.5,.95);s.rotation.x=-.26;g.add(s)}
-  const propY=distToPath(x,y+84,BUS_ROUTE)>86?y+84:y-72;
+  const propY=distToPath(x,y+84,BUS_ROUTE)>120?y+84:y-72;
   placeSprite("lantern_string",x-w*4.2,propY,4.8,{glow:4.8,glowOp:.5,shadow:false});
   addCircle(x-w*4.2-42,propY,7,"string-pole");addCircle(x-w*4.2+42,propY,7,"string-pole");
   placeSprite("barrel_wine_jars",x+w*4.4,propY-4,1.8,{});addCircle(x+w*4.4,propY-4,11,"barrel");
@@ -907,10 +916,10 @@ boatMesh=function(lanterns=true){
   scene.add(g);return g;
 };
 /* ---- 植被：sprite 交叉面 + 降饱和 ---- */
-willow=function(x,y,s=1){if(dist(x,y,760,238)<125||dist(x,y,1620,240)<125||dist(x,y,1720,428)<115)return new THREE.Group();return crossSprite("willow",x,y,4.7*s,0xa9bcb2)};
+willow=function(x,y,s=1){if(dist(x,y,1180,315)<125||dist(x,y,2065,565)<125||dist(x,y,1855,460)<115)return new THREE.Group();return crossSprite("willow",x,y,4.7*s,0xa9bcb2)};
 peach=function(x,y,s=1){return crossSprite("peach_tree",x,y,4.3*s,0xc2aebc)};
 pine=function(x,y,s=1){
-  if(dist(x,y,560,1352)<200||dist(x,y,2132,238)<160||dist(x,y,1096,1452)<150)return new THREE.Group();
+  if(dist(x,y,1265,1460)<200||dist(x,y,1660,285)<160||dist(x,y,1385,1465)<150)return new THREE.Group();
   return crossSprite(rnd()<.72?"pine_tree":"snow_tree",x,y,5.4*s,0xb4c6d4);
 };
 osmanthus=function(x,y){
@@ -941,35 +950,35 @@ const fgGroup=new THREE.Group();scene.add(fgGroup); /* animate 仍引用，留�
  document.body.appendChild(fg);}
 /* ---- 额外小件加密与密度（摊位/灯笼串/酒坛/招牌/梅树） ---- */
 function extraProps(){
-  const stalls=[[430,1472],[940,1462],[880,340],[520,438],[1960,1348],[2075,1322],[1085,338],[1080,1296],[640,1258],[1830,1180]];
+  const stalls=[[430,1472],[940,1540],[960,340],[560,470],[1980,1460],[2100,1450],[1085,338],[1500,1510],[640,1258],[1830,1180]];
   stalls.forEach(p=>{placeSprite("stall",p[0],p[1],4.05,{glow:3.6,glowOp:.52,pool:.36});addBox(p[0],p[1]-8,30,18,"stall");});
-  const strings=[[1600,428],[1300,412],[975,648],[962,1052],[1200,232],[1700,1362],[760,352],[1886,398],[1010,1240]];
+  const strings=[[1700,455],[1450,470],[895,648],[880,1052],[1200,232],[1650,1460],[820,360],[1930,430],[960,1240]];
   strings.forEach(p=>{placeSprite("lantern_string",p[0],p[1],4.9,{glow:5,glowOp:.55,shadow:false});
     addCircle(p[0]-42,p[1],7,"string-pole");addCircle(p[0]+42,p[1],7,"string-pole");});
-  const jars=[[500,1490],[860,1496],[1540,262],[610,318],[1930,1452],[560,1170],[1186,368],[2050,380]];
+  const jars=[[500,1490],[860,1520],[1540,262],[700,300],[1930,1500],[560,1240],[1300,360],[2120,480]];
   jars.forEach(p=>{placeSprite("barrel_wine_jars",p[0],p[1],1.75,{});addCircle(p[0],p[1],11,"barrel");});
-  placeSprite("teahouse_sign",660,326,3.5,{glow:2.6,glowOp:.6});addCircle(660,326,14,"sign");
-  placeSprite("teahouse_sign",1246,362,3.5,{glow:2.6,glowOp:.6});addCircle(1246,362,14,"sign");
-  placeSprite("bus_sign",470,196,3.9,{glow:2.8,glowOp:.6});addCircle(470,196,12,"bus-sign");
-  [[1330,330],[1035,382],[1280,262],[1186,270]].forEach(p=>crossSprite("plum_tree",p[0],p[1],4.9,0xc4b4c0));
+  placeSprite("teahouse_sign",1120,345,3.5,{glow:2.6,glowOp:.6});addCircle(1120,345,14,"sign");
+  placeSprite("teahouse_sign",2010,610,3.5,{glow:2.6,glowOp:.6});addCircle(2010,610,14,"sign");
+  placeSprite("bus_sign",1715,1328,3.9,{glow:2.8,glowOp:.6});addCircle(1715,1328,12,"bus-sign");
+  [[1360,380],[1125,480],[1300,400],[1475,470]].forEach(p=>crossSprite("plum_tree",p[0],p[1],4.9,0xc4b4c0));
   /* 北岸/南岸第二排建筑加密（雷峰塔周边留空） */
   for(let x=460;x<=2140;x+=185){const xx=x+rr(-30,30);
     if(rnd()<.82)house(xx,rr(96,126),{sign:rnd()<.3?SIGNS[Math.floor(rnd()*SIGNS.length)]:null});}
   for(let x=460;x<=2200;x+=190){const xx=x+rr(-30,30);
-    if(xx>340&&xx<900)continue;
+    if(xx>1050&&xx<1500)continue;
     if(rnd()<.82)house(xx,rr(1528,1552),{sign:rnd()<.3?SIGNS[Math.floor(rnd()*SIGNS.length)]:null});}
   [430,700,980,1260].forEach(y=>house(rr(120,170),y,{sign:rnd()<.35?SIGNS[Math.floor(rnd()*SIGNS.length)]:null}));
   [480,760,1040].forEach(y=>house(rr(2260,2310),y,{sign:rnd()<.35?SIGNS[Math.floor(rnd()*SIGNS.length)]:null}));
   /* 湖面倒影：北岸茶馆/酒家、南岸建筑群光柱 */
-  flatReflection("teahouse",760,392,6.4,11,.36);lightColumn(760,368,3.4,9,.4);
-  flatReflection("wine_house",1620,392,6.2,11,.36);lightColumn(1620,368,3.4,9,.4);
+  flatReflection("teahouse",1180,430,6.4,11,.36);lightColumn(1180,410,3.4,9,.4);
+  flatReflection("wine_house",2010,640,6.2,11,.36);lightColumn(2010,620,3.4,9,.4);
   flatReflection("minju_b",1960,1300,4.4,9,.3);lightColumn(1960,1278,2.8,8,.36);
   lightColumn(2060,1098,3,8,.3);
-  flatReflection("duanqiao",1720,478,9.4,7,.32);
+  flatReflection("duanqiao",1855,512,9.4,7,.32);
 }
 extraProps();
 /* ---- 真实感层：远山雾气 / 雪面闪光 / 静态脚印路 / 近景大雪花景深 ---- */
-[[700,300,46,9,.15],[1500,290,52,10,.14],[1150,1240,56,10,.13],[420,760,34,8,.11],
+[[760,300,46,9,.15],[1600,290,52,10,.14],[1250,1240,56,10,.13],[400,760,34,8,.11],
  [1980,760,36,8,.11],[1150,180,60,12,.16],[1150,1460,60,12,.15]].forEach(a=>{
   const m=new THREE.Mesh(new THREE.PlaneGeometry(a[2],a[3]),
     new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,opacity:a[4]*.18,depthWrite:false,color:0x6d8cae}));
@@ -1013,42 +1022,42 @@ window.__dropFootprint=(x,y,ang)=>{const f=__footPool[__footIdx++%__footPool.len
   f.m.rotation.z=-ang;f.life=1;f.m.material.opacity=.5};
 
 /* 地标建筑 */
-pagoda(560,1352,5,7.5,2.5);              // 雷峰塔
-pagoda(2132,238,7,3.1,1.7,true);         // 保俶塔
-temple(620,205,9,"岳王庙"); temple(2060,1195,8.4,"钱王祠");
-temple(1096,1452,7.6,"净慈寺");          // 南屏晚钟钟楼
-pavilion(1250,700,1.15);                 // 湖心亭
-pavilion(1080,700,.8);                   // 阮公墩亭
-pavilion(625,345,.95);                   // 曲院风荷亭
-archBridge(1720,428,11,-.12,3);          // 断桥
-archBridge(1800,1270,8.5,.5,2.4);        // 长桥
-[[985,430],[968,600],[972,800],[958,960],[975,1170],[998,1300]].forEach(p=>archBridge(p[0],p[1],5.4,Math.PI/2,2.2)); // 苏堤六桥
+pagoda(1265,1460,5,7.5,2.5);              // 雷峰塔
+pagoda(1660,285,7,3.1,1.7,true);         // 保俶塔
+temple(755,240,9,"岳王庙"); temple(1965,1200,8.4,"钱王祠");
+temple(1385,1465,7.6,"净慈寺");          // 南屏晚钟钟楼
+pavilion(1280,745,1.15);                 // 湖心亭
+pavilion(1080,745,.8);                   // 阮公墩亭
+pavilion(745,390,.95);                   // 曲院风荷亭
+archBridge(1855,460,11,-.12,3);          // 断桥
+archBridge(1730,1285,8.5,.5,2.4);        // 长桥
+[[895,480],[880,650],[888,820],[875,980],[885,1120],[905,1240]].forEach(p=>archBridge(p[0],p[1],5.4,Math.PI/2,2.2)); // 苏堤六桥
 /* 三潭石塔（sprite） */
-[[1160,1010],[1340,1010],[1250,1085]].forEach(p=>{
+[[1085,1160],[1275,1160],[1180,1225]].forEach(p=>{
   placeSprite("santan_tower",p[0],p[1],3.7,{glow:2.8,glowOp:.75,pool:.3,shadow:false});addCircle(p[0],p[1],14,"santan");
   lightColumn(p[0],p[1]+16,1.7,6,.42);
 });
 /* 苏小小墓亭（sprite 小亭） */
-placeSprite("huxinting",1035,330,4.7,{glow:3.4,glowOp:.5,pool:.28});addBox(1035,322,26,20,"suxiaoxiao");
+placeSprite("huxinting",1125,430,4.7,{glow:3.4,glowOp:.5,pool:.28});addBox(1125,422,26,20,"suxiaoxiao");
 /* 民居群：北岸/南山路/东西两岸，按用途分工 */
 let signIdx=0;
 function houseRow(x0,x1,y,rot=0,n=10){
   for(let i=0;i<n;i++){
     const x=x0+(x1-x0)*(i/(n-1))+rr(-26,26), yy=y+rr(-22,22);
-    if(inLake(x,yy,30))continue; if(yy>1360&&x>330&&x<900)continue;
+    if(inLake(x,yy,30))continue; if(yy>1300&&x>1080&&x<1480)continue;
     house(x,yy,{rot:rot+rr(-.06,.06),two:rnd()<.3,sign:rnd()<.42?SIGNS[signIdx++%SIGNS.length]:null});
   }
 }
-houseRow(420,2050,168,0,15); houseRow(500,1500,262,0,8);
-houseRow(420,2150,1495,Math.PI,14); houseRow(1500,2240,1385,Math.PI,6);
+houseRow(420,2050,168,0,15); houseRow(950,1500,262,0,6);
+houseRow(420,2150,1495,Math.PI,14); houseRow(1500,2240,1470,Math.PI,6);
 houseRow(215,215,520,Math.PI/2,1); [560,760,980,1180].forEach(y=>house(rr(190,260),y,{rot:Math.PI/2,sign:rnd()<.4?SIGNS[signIdx++%SIGNS.length]:null}));
 [620,840,1060].forEach(y=>house(rr(2160,2240),y,{rot:-Math.PI/2,sign:rnd()<.4?SIGNS[signIdx++%SIGNS.length]:null}));
-house(760,238,{sign:"茶馆",two:true});house(1620,240,{sign:"酒家",two:true});
-house(1960,1408,{sign:"葱包桧"});house(2065,1432,{sign:"定胜糕"});house(1870,1440,{sign:"西湖醋鱼"});
+house(1180,315,{sign:"茶馆",two:true});house(2065,565,{sign:"酒家",two:true});
+house(1960,1455,{sign:"葱包桧"});house(2075,1465,{sign:"定胜糕"});house(1865,1475,{sign:"西湖醋鱼"});
 /* 1314 路站牌 + 公交（sprite 牌柱 + 文字牌） */
 {const s=new THREE.Mesh(new THREE.PlaneGeometry(1.55,.96),
    new THREE.MeshBasicMaterial({map:signTex("1314 灵隐","#14532d","#ffffff"),side:THREE.DoubleSide}));
- s.position.set(X(462),2.35,Z(210));s.rotation.x=-.26;scene.add(s);}
+ s.position.set(X(1707),2.35,Z(1328));s.rotation.x=-.26;scene.add(s);}
 const bus=new THREE.Group();
 bus.add(box(7,2.5,2.6,new THREE.MeshLambertMaterial({color:0x256b4e}),0,1.65,0));bus.add(box(7.06,.62,2.66,new THREE.MeshLambertMaterial({color:0x14352a}),0,.62,0));bus.add(box(7.06,.3,2.66,new THREE.MeshLambertMaterial({color:0xd8e4ee}),0,2.62,0));{const hl=glowSprite(2.6,.95);hl.position.set(3.7,1.15,0);bus.add(hl);const beam=new THREE.Mesh(new THREE.PlaneGeometry(7,3.4),new THREE.MeshBasicMaterial({map:GLOW,transparent:true,opacity:.34,depthWrite:false,blending:THREE.AdditiveBlending}));beam.rotation.x=-Math.PI/2;beam.position.set(6.4,.07,0);beam.renderOrder=2;bus.add(beam);const pool=new THREE.Mesh(new THREE.PlaneGeometry(9,4.6),new THREE.MeshBasicMaterial({map:GLOW,transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending}));pool.rotation.x=-Math.PI/2;pool.position.set(0,.06,.6);pool.renderOrder=2;bus.add(pool);const tl=glowSprite(1.3,.8,0xff7a5c);tl.position.set(-3.65,1.3,0);bus.add(tl)}
 bus.add(box(7.1,.5,2.7,MAT.snow,0,3.05,0));
@@ -1156,7 +1165,7 @@ function plantAlong(path,step,off,peachEvery){
     }
   }
 }
-plantAlong(SUDI,132,62,2); plantAlong(BAI,142,56,3); plantAlong(WUGUI,150,52,4);
+plantAlong(SUDI,132,62,2); plantAlong(BAI,142,56,3); plantAlong(XILING,150,52,3); plantAlong(YANGONG,165,54,4); plantAlong(WUGUI,150,52,4);
 /* 湖岸垂柳散布 + 山上松柏 */
 for(let i=0;i<92;i++){
   const a=rnd()*Math.PI*2,x=LAKE.x+Math.cos(a)*(LAKE.rx+rr(18,90)),y=LAKE.y+Math.sin(a)*(LAKE.ry+rr(18,80));
@@ -1169,7 +1178,7 @@ for(let i=0;i<84;i++){
   if(zone<.4){x=rr(70,430);y=rr(120,1500)}else if(zone<.75){x=rr(300,2250);y=rr(1390,1540)}else{x=rr(300,2250);y=rr(80,190)}
   if(inLake(x,y,60))continue; pine(x,y,rr(.75,1.25));
 }
-[[520,1030],[590,1100],[500,1120],[640,1000],[560,970]].forEach(p=>osmanthus(p[0],p[1])); // 满觉陇
+[[520,1130],[600,1200],[500,1210],[640,1100],[560,1080]].forEach(p=>osmanthus(p[0],p[1])); // 满觉陇
 /* 乌龟潭水杉 */
 for(let i=0;i<16;i++){const a=i/16*Math.PI*2;
   pine(WUGUI_POND.x+Math.cos(a)*(WUGUI_POND.rx+34),WUGUI_POND.y+Math.sin(a)*(WUGUI_POND.ry+34),rr(1.3,1.9));}
@@ -1246,9 +1255,9 @@ const fishGroup=new THREE.Group();
  for(let i=0;i<5;i++){const leaf=new THREE.Mesh(new THREE.CircleGeometry(rr(.3,.5),10),new THREE.MeshLambertMaterial({color:0x3d7355,side:THREE.DoubleSide}));
    leaf.rotation.x=-Math.PI/2;leaf.position.set(rr(-.9,.9),2.02,rr(-.9,.9));fishGroup.add(leaf)}
  const gl=glowSprite(3,.5);gl.position.y=1.4;fishGroup.add(gl);
- fishGroup.position.set(X(700),0,Z(366));scene.add(fishGroup);addCircle(700,366,24,"fish-tank");}
+ fishGroup.position.set(X(765),0,Z(445));scene.add(fishGroup);addCircle(765,445,24,"fish-tank");}
 /* 残荷 */
-for(let i=0;i<26;i++){const x=rr(640,860),y=rr(300,420);if(!inLake(x,y,-10))continue;
+for(let i=0;i<26;i++){const x=rr(700,880),y=rr(380,500);if(!inLake(x,y,-10))continue;
   const stem=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.1,5),MAT.pine);
   stem.position.set(X(x),.55,Z(y));stem.rotation.z=rr(-.25,.25);scene.add(stem);
   const pod=new THREE.Mesh(new THREE.ConeGeometry(.2,.34,8),MAT.wood);
@@ -1307,7 +1316,7 @@ function charMesh(coat,hat,scarf,lady=false){
   pool.rotation.x=-Math.PI/2;pool.position.y=.05;g.add(pool);
   g.userData={mesh:m,frames};scene.add(g);return g;
 }
-const player={x:1946,y:442,vx:0,vy:0,face:1,phase:0,moving:false};
+const player={x:1945,y:500,vx:0,vy:0,face:1,phase:0,moving:false};
 const playerG=charMesh("#1f4a5e","#26384c","#c98f3a");{const pt=sprTex("lantern_boy");playerG.userData.frames=[pt,pt,pt,pt];playerG.userData.mesh.material.map=pt;playerG.userData.mesh.scale.set(1.32,1.16,1);playerG.userData.mesh.position.y=1.34;}
 const lanternG=new THREE.Group();
 {const lm=new THREE.Mesh(new THREE.SphereGeometry(.21,11,9),new THREE.MeshBasicMaterial({color:0xffc46b}));lanternG.add(lm);
@@ -1465,7 +1474,7 @@ $("shareBtn").addEventListener("click",()=>{
   $("shareBtn").textContent="已复制 ✓";
 });
 /* 乌龟潭手摇船 */
-const RIDE_PTS=[[680,530],[800,620],[850,800],[780,980],[650,900],[620,700],[680,530]];
+const RIDE_PTS=[[440,985],[435,900],[400,815],[345,900],[360,985],[415,1015],[440,985]];
 function startRide(){
   riding={t:0};toast("乌龟潭手摇船","避开断桥人潮，水杉、野鸭、安静的雪。船夫摇橹，慢慢走。");
 }
@@ -1494,7 +1503,7 @@ function findNear(){
   LANDMARKS.forEach(l=>consider("landmark",l,l.x,l.y,110,`E 驻足「${l.name}」`));
   PHOTOS.forEach(p=>{if(!p.got)consider("photo",p,p.x,p.y,92,`E 打卡「${p.name}」`)});
   STAMPS.forEach(st=>{if(!st.got&&st.x)consider("stamp",st,st.x,st.y,92,`E 集章「${st.name}」`)});
-  consider("ride",null,600,420,105,"E 坐乌龟潭手摇船");
+  consider("ride",null,475,1025,105,"E 坐乌龟潭手摇船");
   return best;
 }
 function interact(){
@@ -1521,7 +1530,7 @@ function drawMinimap(){
   const sx=264/W,sy=176/H;mm.clearRect(0,0,264,176);
   mm.fillStyle="#1a3f66";mm.beginPath();mm.ellipse(LAKE.x*sx,LAKE.y*sy,LAKE.rx*sx,LAKE.ry*sy,0,0,7);mm.fill();
   mm.strokeStyle="rgba(215,228,240,.8)";mm.lineWidth=3;
-  [SUDI,BAI].forEach(p=>{mm.beginPath();p.forEach((q,i)=>i?mm.lineTo(q[0]*sx,q[1]*sy):mm.moveTo(q[0]*sx,q[1]*sy));mm.stroke()});
+  [SUDI,BAI,XILING,YANGONG].forEach(p=>{mm.beginPath();p.forEach((q,i)=>i?mm.lineTo(q[0]*sx,q[1]*sy):mm.moveTo(q[0]*sx,q[1]*sy));mm.stroke()});
   SPOTS.forEach(s=>{mm.fillStyle=s.lit?"#ffb454":"#7d93ab";mm.beginPath();mm.arc(s.x*sx,s.y*sy,s.lit?4:3,0,7);mm.fill()});
   PHOTOS.forEach(p=>{if(!p.got){mm.fillStyle="#ff9db4";mm.beginPath();mm.arc(p.x*sx,p.y*sy,2.6,0,7);mm.fill()}});
   mm.fillStyle="#fff";mm.beginPath();mm.arc(player.x*sx,player.y*sy,4.4,0,7);mm.fill();
@@ -1559,9 +1568,9 @@ function animate(){
     player.x=p.x;player.y=p.z;
     rideBoat.position.set(X(p.x),Math.sin(elapsed*2)*.05,Z(p.z));
     rideBoat.rotation.y=0;rideBoat.scale.x=p2.x>=p.x?1:-1;
-    if(riding.t>=1){riding=null;player.x=640;player.y=470;player.vx=0;player.vy=0;getStamp(STAMPS[0])}
+    if(riding.t>=1){riding=null;player.x=475;player.y=1025;player.vx=0;player.vy=0;getStamp(STAMPS[0])}
   }else{
-    rideBoat.position.set(X(680),Math.sin(elapsed*2)*.05,Z(530));rideBoat.rotation.y=0;rideBoat.scale.x=1;
+    rideBoat.position.set(X(455),Math.sin(elapsed*2)*.05,Z(975));rideBoat.rotation.y=0;rideBoat.scale.x=1;
   }
   /* 人物与灯 */
   const bob=player.moving?Math.abs(Math.sin(player.phase))*.14:Math.sin(elapsed*2)*.03;
@@ -1666,7 +1675,7 @@ if(shot){
   renderer.shadowMap.enabled=false;moon.castShadow=false;
   scene.traverse(o=>{if(o.material)o.material.needsUpdate=true});
   started=true;$("start").style.display="none";startTime.t=performance.now();
-  const views={"1":[1795,512],"2":[625,1502],"3":[1065,762],"4":[520,560],"5":[865,432],"6":[1250,862],"7":[2032,392],"8":[1960,1328]};
+  const views={"1":[1930,560],"2":[1330,1500],"3":[985,800],"4":[560,900],"5":[1240,420],"6":[1280,880],"7":[1660,400],"8":[1850,1330]};
   const v=views[shot]||views["1"];player.x=v[0];player.y=v[1];
   camTarget.set(X(player.x),0,Z(player.y));
   umbrella=true;umbrellaG.visible=true;
