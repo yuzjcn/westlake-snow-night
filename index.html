@@ -54,7 +54,7 @@ body.touch #joy,body.touch #actBtn{display:block}
 #win p{font-size:15px;line-height:1.9;color:#cfe2f5;max-width:540px}
 #shareBtn{margin-top:20px;background:#07c160;border:none;color:#fff;font-size:16px;font-weight:700;padding:13px 40px;border-radius:999px;cursor:pointer}
 #albumBtn{margin-top:8px;background:rgba(255,157,180,.16);border:1px solid rgba(255,157,180,.65);color:#ffd3de;font-size:12.5px;letter-spacing:2px;padding:5px 14px;border-radius:999px;cursor:pointer}
-#albumBtn:active{transform:scale(.95)}
+#albumBtn:active{transform:scale(.95)} #musicBtn{margin:8px 0 0 6px;background:rgba(157,198,255,.14);border:1px solid rgba(157,198,255,.55);color:#cfe4ff;font-size:12.5px;letter-spacing:2px;padding:5px 14px;border-radius:999px;cursor:pointer} #musicBtn:active{transform:scale(.95)} #musicBtn.off{opacity:.45}
 #album{position:fixed;inset:0;z-index:18;display:none;align-items:center;justify-content:center;background:rgba(3,8,18,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:14px}
 #albumCard{background:linear-gradient(165deg,rgba(18,36,60,.96),rgba(8,18,34,.97));border:1px solid rgba(255,214,150,.55);border-radius:20px;width:min(94vw,760px);max-height:92vh;overflow-y:auto;padding:20px 22px 16px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
 #albumCard h2{font-family:"Songti SC","STSong","SimSun",serif;font-size:22px;letter-spacing:6px;color:#ffe2ae;text-align:center}
@@ -76,7 +76,7 @@ body.touch #joy,body.touch #actBtn{display:block}
 <div id="scene"></div><div class="tilt" id="tiltTop"></div><div class="tilt" id="tiltBot"></div>
 <svg id="fgRoof" viewBox="0 0 1280 240" preserveAspectRatio="none"><path d="M-40 240 L60 120 L300 60 L520 130 L560 240 Z" fill="#16283f"/><path d="M60 120 L300 60 L520 130 L470 138 L300 82 L110 132 Z" fill="#c9d9ea"/><path d="M700 240 L830 90 L1010 40 L1180 120 L1320 90 L1320 240 Z" fill="#101f33"/><path d="M830 90 L1010 40 L1180 120 L1110 122 L1010 66 L880 104 Z" fill="#b8cce0"/><rect x="250" y="18" width="34" height="52" fill="#0e1c2e"/><rect x="246" y="10" width="42" height="14" fill="#d7e4f2"/></svg>
 <div id="vignette"></div>
-<div id="hud"><h1>西湖雪夜 · 点灯</h1><div id="counts"></div><div id="objective"></div><button id="albumBtn">🔖 集章册（C）</button></div>
+<div id="hud"><h1>西湖雪夜 · 点灯</h1><div id="counts"></div><div id="objective"></div><button id="albumBtn">🔖 集章册（C）</button><button id="musicBtn">🎵 古琴（M）</button></div>
 <canvas id="minimap" width="264" height="176"></canvas>
 <div id="prompt"></div>
 <div id="dialogue"><div id="dlgName"></div><div id="dlgText"></div><div id="dlgNext">继续 ▾</div></div>
@@ -86,7 +86,7 @@ body.touch #joy,body.touch #actBtn{display:block}
 <div id="joy"><div id="joyKnob"></div></div><button id="actBtn">互动</button>
 <div id="start"><h1>西湖雪夜 · 点灯</h1>
 <p>给外地人做的一个线上逛西湖。雪夜提灯，不走回头路：断桥借伞出发，沿白堤、苏堤点亮十二盏灯，集章、打卡机位，乌龟潭坐一回手摇船。</p>
-<p style="font-size:13px;color:#9fc6d8">WASD / 方向键移动 · E 互动 · C 集章册 · 手机摇杆</p>
+<p style="font-size:13px;color:#9fc6d8">WASD / 方向键移动 · E 互动 · C 集章册 · M 古琴开关 · 手机摇杆</p>
 <button id="startBtn">提灯出发</button></div>
 <div id="album"><div id="albumCard"><h2>集 章 册</h2><div id="albumSub"></div><div id="albumBody"></div><button id="albumClose">合上册子</button></div></div>
 <div id="win"><h1>西湖的夜，亮了</h1><div id="winLamps"></div><p id="winText"></p><button id="shareBtn">复制分享文案</button></div>
@@ -1542,6 +1542,78 @@ function noiseBurst(dur=.09,vol=.05,freq=900){
   const g=AC.createGain();g.gain.value=vol;
   src.connect(bp);bp.connect(g);g.connect(masterGain);src.start();
 }
+
+/* ---------- 古琴音乐 v3.5（WebAudio 合成，无音频文件） ---------- */
+/* 羽调五声 D-F-G-A-C，拨弦=谐波列指数衰减+指甲噪声，偶有泛音与低音散音；
+   乐句稀疏留白，对话时自动压低。M 键 / HUD 按钮开关。 */
+const MUSIC={on:true,gain:null,timer:null,notes:0,step:0,nextAt:0};
+const QIN_SCALE=[146.83,174.61,196.00,220.00,261.63,293.66,349.23,392.00,440.00]; /* D3..A4 羽调 */
+const QIN_PHRASE=[4,3,4,5,-1,4,2,3,-1,1,2,3,4,-1,-1,5,4,3,2,1,2,-1,0,-1, /* 一段留白的乐句，-1=休止 */
+                  3,4,5,6,5,4,-1,3,2,1,2,3,-1,4,-1,-1,2,1,0,-1,1,-1,-1,-1];
+function qinPluck(freq,vol=.16,when=0,harmonic=false){
+  if(!AC||!MUSIC.gain)return;
+  const t=AC.currentTime+when;
+  const out=AC.createGain();out.gain.value=1;out.connect(MUSIC.gain);
+  if(echoSend){const eg=AC.createGain();eg.gain.value=.35;out.connect(eg);eg.connect(echoSend)}
+  /* 指甲触弦噪声 */
+  const nb=AC.createBuffer(1,AC.sampleRate*.03,AC.sampleRate),nd=nb.getChannelData(0);
+  for(let i=0;i<nd.length;i++)nd[i]=(Math.random()*2-1)*(1-i/nd.length);
+  const ns=AC.createBufferSource();ns.buffer=nb;
+  const nf=AC.createBiquadFilter();nf.type='bandpass';nf.frequency.value=freq*6;nf.Q.value=1.2;
+  const ng=AC.createGain();ng.gain.value=vol*.5;
+  ns.connect(nf);nf.connect(ng);ng.connect(out);ns.start(t);
+  /* 谐波列：基频最长，高次谐波衰减快；泛音只留高次、更清亮 */
+  const parts=harmonic?[[2,1,2.6],[3,.5,1.8],[4,.28,1.2]]:[[1,1,3.4],[2,.55,2.2],[3,.3,1.4],[4,.16,.9],[5,.08,.55]];
+  parts.forEach(([mult,amp,dur],i)=>{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=i===0?'triangle':'sine';
+    /* 绰注：起音略低滑入，像左手按弦滑音 */
+    o.frequency.setValueAtTime(freq*mult*.985,t);
+    o.frequency.exponentialRampToValueAtTime(freq*mult,t+.09);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(vol*amp,t+.008);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05);
+  });
+  MUSIC.notes++;
+}
+function musicSchedule(){
+  if(!AC||!MUSIC.on)return;
+  const beat=1.05; /* 慢板 */
+  MUSIC.ctx=AC.state;
+  while(MUSIC.nextAt<AC.currentTime+3.2){
+    const idx=QIN_PHRASE[MUSIC.step%QIN_PHRASE.length];
+    const when=Math.max(0,MUSIC.nextAt-AC.currentTime);
+    if(idx>=0){
+      const harm=Math.random()<.12;
+      qinPluck(QIN_SCALE[idx]*(harm?1:1),.15,when,harm);
+      if(Math.random()<.16)qinPluck(QIN_SCALE[Math.max(0,idx-4)]/2,.11,when+.02); /* 低音散音垫底 */
+    }
+    MUSIC.step++;MUSIC.nextAt+=beat*(idx<0?1.4:1);
+  }
+  /* 对话/集章册打开时压低，不抢戏 */
+  const target=(dialogue||albumOpen)?.35:1;
+  MUSIC.gain.gain.setTargetAtTime(target,AC.currentTime,.4);
+}
+function musicStart(){
+  if(!AC)return;if(AC.state==='suspended')AC.resume();
+  if(MUSIC.timer)return;
+  audioInit();
+  MUSIC.gain=AC.createGain();MUSIC.gain.gain.value=1;MUSIC.gain.connect(masterGain);
+  MUSIC.nextAt=AC.currentTime+.6;MUSIC.step=0;
+  MUSIC.timer=setInterval(musicSchedule,400);musicSchedule();
+}
+function toggleMusic(force){
+  MUSIC.on=force!==undefined?force:!MUSIC.on;
+  const b=$("musicBtn");
+  b.textContent=MUSIC.on?"🎵 古琴（M）":"🔇 古琴关（M）";
+  b.classList.toggle("off",!MUSIC.on);
+  if(MUSIC.on&&started)musicStart();
+  if(AC&&AC.state==='suspended'&&MUSIC.on)AC.resume();
+  if(MUSIC.gain){const g=MUSIC.gain.gain;g.cancelScheduledValues(AC.currentTime);g.setValueAtTime(g.value,AC.currentTime);g.linearRampToValueAtTime(MUSIC.on?1:0,AC.currentTime+.15)}
+}
+$("musicBtn").addEventListener("click",()=>toggleMusic());
+window.__music=MUSIC;
 const bell=()=>{tone(880,1.3,"sine",.18,0,.8);tone(1318,1.6,"sine",.1,.07,.8);tone(1760,1.4,"sine",.06,.14,.6);tone(440,1.8,"sine",.07,0,.5)};
 const stampSnd=()=>{noiseBurst(.07,.16,320);tone(180,.22,"triangle",.24);tone(660,.55,"sine",.12,.06,.5);tone(990,.7,"sine",.07,.13,.5)};
 const shutter=()=>{tone(2400,.05,"square",.08);tone(1800,.07,"square",.08,.07)};
@@ -1679,6 +1751,7 @@ function startRide(){
 const keys={};let joyVec={x:0,y:0};
 addEventListener("keydown",e=>{
   if(e.key==="c"||e.key==="C"){if(started)toggleAlbum();return}
+  if(e.key==="m"||e.key==="M"){toggleMusic();return}
   if(e.key==="Escape"&&albumOpen){toggleAlbum(false);return}
   if(albumOpen)return;
   keys[e.key.toLowerCase()]=true;
@@ -1721,7 +1794,7 @@ function interact(){
 }
 $("startBtn").addEventListener("click",()=>{
   started=true;startTime.t=performance.now();
-  AC=new (window.AudioContext||window.webkitAudioContext)();audioInit();FX.intro=0.0001;
+  AC=new (window.AudioContext||window.webkitAudioContext)();audioInit();if(MUSIC.on)musicStart();FX.intro=0.0001;
   $("start").style.display="none";updateHUD();
   toast("断桥借伞","先去桥头找白衣女子借伞，再沿不走回头路环线点灯。");
 });
