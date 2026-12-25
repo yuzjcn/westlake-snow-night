@@ -187,7 +187,7 @@ const NPCS = [
 ];
 
 
-/* ---------- 九处地标（可驻足对话，集齐故事） ---------- */
+/* ---------- 十二处地标（可驻足对话，集齐故事） ---------- */
 const LANDMARKS = [
   { name: "岳王庙", x: 755, y: 285, kind: "temple", label: "岳王庙", met: false,
     lines: ["岳王庙供的是岳飞。庙里那副对联写得硬气：「青山有幸埋忠骨，白铁无辜铸佞臣。」",
@@ -224,7 +224,18 @@ const LANDMARKS = [
   { name: "钱王祠", x: 1965, y: 1245, kind: "temple", label: "钱王祠", met: false,
     lines: ["钱王祠供的是吴越国王钱镠。五代乱世，他保境安民、修海塘、浚西湖，杭州能成「人间天堂」，他打了地基。",
             "祠前那句「陌上花开，可缓缓归矣」，是钱镠写给王妃的信。铁汉柔情，传了一千年。",
-            "雪夜祠门灯暖，陌上花还没开，归人已经在路上了。"] },
+            "雪夜祠门灯暖，陌上花还没开，归人已经在路上了。"] },  { name: "西泠印社", x: 1315, y: 500, kind: "stele", label: "西泠印社", met: false,
+    lines: ["西泠印社在孤山南麓，1904年创立，是海内外研究金石篆刻最有名的社团，吴昌硕是第一任社长。",
+            "社里亭台依山而建，摩崖石刻遍地。方寸印章里，藏着中国人几千年的审美。",
+            "雪落石刻，朱文白文都安静下来。刻印的人说，刀下要有雪，心里要有火。"] },
+  { name: "郭庄", x: 640, y: 760, kind: "stele", label: "郭庄", met: false,
+    lines: ["郭庄是西湖边保存最完整的私家园林，清代汾阳郭氏所建，人称「汾阳别墅」。",
+            "它妙在借景：园外有湖、湖外有堤、堤外有山，一座小园，把整个西湖都借了进来。",
+            "雪夜园门紧闭，墙头探出一枝梅。园子不大，借来的雪却无边。"] },
+  { name: "太子湾公园", x: 1080, y: 1360, kind: "stele", label: "太子湾", met: false,
+    lines: ["太子湾在南屏山麓。相传南宋庄文、景献两位太子葬在这里，山湾因此得名。",
+            "如今这里是杭州人春天必去的地方：郁金香开成海，樱花落如雨，大草坪上全是野餐垫。",
+            "雪夜的太子湾空无一人，草坪盖着雪，像一张没写字的信纸，等春天来落笔。"] },
 ];
 
 
@@ -1619,7 +1630,7 @@ const stampSnd=()=>{noiseBurst(.07,.16,320);tone(180,.22,"triangle",.24);tone(66
 const shutter=()=>{tone(2400,.05,"square",.08);tone(1800,.07,"square",.08,.07)};
 function stampTotal(){return litCount+landmarkCount+STAMPS.filter(s=>s.got).length}
 function updateHUD(){
-  $("counts").textContent=`🏮 十二灯 ${litCount}/12 · 集章 ${stampTotal()}/25 · 📷 机位 ${photoCount}/8 · 地标 ${landmarkCount}/9`;
+  $("counts").textContent=`🏮 十二灯 ${litCount}/12 · 集章 ${stampTotal()}/28 · 📷 机位 ${photoCount}/8 · 地标 ${landmarkCount}/12`;
   const next=ROUTE.map(n=>SPOTS.find(s=>s.name===n)).find(s=>!s.lit);
   $("objective").textContent=won?"十二灯全亮，西湖的夜是你的了。":
     (litCount>=12?(umbrella?"十二灯全亮！回断桥把伞还给白衣女子。":"十二灯全亮！"):
@@ -1636,7 +1647,7 @@ function sealCell(name,got,hint,i,mask){
     (hint?`<div class="stampHint">${hint}</div>`:"")+`</div>`;
 }
 function renderAlbum(){
-  $("albumSub").textContent=`已集 ${stampTotal()} / 25 · 十二灯 ${litCount}/12 · 地标 ${landmarkCount}/9 · 隐藏 ${STAMPS.filter(x=>x.got).length}/4`;
+  $("albumSub").textContent=`已集 ${stampTotal()} / 28 · 十二灯 ${litCount}/12 · 地标 ${landmarkCount}/12 · 隐藏 ${STAMPS.filter(x=>x.got).length}/4`;
   let h=`<div class="albumSec"><h3>十 二 灯</h3><div class="albumGrid">`;
   SPOTS.forEach((sp,i)=>{h+=sealCell(sp.name,sp.lit,sp.lit?sp.line:"还没点亮",i)});
   h+=`</div></div><div class="albumSec"><h3>地 标 故 事</h3><div class="albumGrid">`;
@@ -1731,14 +1742,14 @@ function winGame(){
   if(won)return;won=true;updateHUD();
   const secs=Math.floor((performance.now()-startTime.t)/1000);
   $("winLamps").textContent="🏮".repeat(12);
-  $("winText").textContent=`用时 ${fmtTime(secs)}，集章 ${stampTotal()}/25，打卡机位 ${photoCount}/8${umbrellaReturned?"，还在断桥借了一把伞，又还了回去":""}。给外地人做的一个线上逛西湖——没来过杭州的人，今晚先在线上逛一圈。`;
+  $("winText").textContent=`用时 ${fmtTime(secs)}，集章 ${stampTotal()}/28，打卡机位 ${photoCount}/8${umbrellaReturned?"，还在断桥借了一把伞，又还了回去":""}。给外地人做的一个线上逛西湖——没来过杭州的人，今晚先在线上逛一圈。`;
   $("win").style.display="flex";
   [523,587,659,784,880,1046].forEach((f,i)=>tone(f,1.2,"sine",.14,i*.16,.7));
   SPOTS.forEach((s,i)=>setTimeout(()=>{burst(s.x,s.y,i%2?0xffd98f:0xff9db4);shockwave(s.x,s.y,0xffd98f,6)},i*190));
   FX.trauma=Math.min(1,FX.trauma+.35);
 }
 $("shareBtn").addEventListener("click",()=>{
-  const txt=`我在《西湖雪夜·点灯》里点亮了西湖十二盏灯，集章 ${stampTotal()}/25，打卡机位 ${photoCount}/8。给外地人做的一个线上逛西湖，点开就能玩：https://yuzjcn.itch.io/westlake-snow-night`;
+  const txt=`我在《西湖雪夜·点灯》里点亮了西湖十二盏灯，集章 ${stampTotal()}/28，打卡机位 ${photoCount}/8。给外地人做的一个线上逛西湖，点开就能玩：https://yuzjcn.itch.io/westlake-snow-night`;
   navigator.clipboard&&navigator.clipboard.writeText(txt);
   $("shareBtn").textContent="已复制 ✓";
 });
