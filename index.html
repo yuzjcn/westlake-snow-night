@@ -54,7 +54,7 @@ body.touch #joy,body.touch #actBtn{display:block}
 #win p{font-size:15px;line-height:1.9;color:#cfe2f5;max-width:540px}
 #shareBtn{margin-top:20px;background:#07c160;border:none;color:#fff;font-size:16px;font-weight:700;padding:13px 40px;border-radius:999px;cursor:pointer}
 #albumBtn{margin-top:8px;background:rgba(255,157,180,.16);border:1px solid rgba(255,157,180,.65);color:#ffd3de;font-size:12.5px;letter-spacing:2px;padding:5px 14px;border-radius:999px;cursor:pointer}
-#albumBtn:active{transform:scale(.95)} #musicBtn{margin:8px 0 0 6px;background:rgba(157,198,255,.14);border:1px solid rgba(157,198,255,.55);color:#cfe4ff;font-size:12.5px;letter-spacing:2px;padding:5px 14px;border-radius:999px;cursor:pointer} #musicBtn:active{transform:scale(.95)} #musicBtn.off{opacity:.45}
+#albumBtn:active{transform:scale(.95)} #musicBtn{margin:8px 0 0 6px;background:rgba(157,198,255,.14);border:1px solid rgba(157,198,255,.55);color:#cfe4ff;font-size:12.5px;letter-spacing:2px;padding:5px 14px;border-radius:999px;cursor:pointer} #musicBtn:active{transform:scale(.95)} #musicBtn.off{opacity:.45} #seasonBtn{margin:8px 0 0 6px;background:rgba(150,230,190,.14);border:1px solid rgba(150,230,190,.55);color:#d6ffe9;font-size:12.5px;letter-spacing:2px;padding:5px 14px;border-radius:999px;cursor:pointer} #seasonBtn:active{transform:scale(.95)}
 #album{position:fixed;inset:0;z-index:18;display:none;align-items:center;justify-content:center;background:rgba(3,8,18,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:14px}
 #albumCard{background:linear-gradient(165deg,rgba(18,36,60,.96),rgba(8,18,34,.97));border:1px solid rgba(255,214,150,.55);border-radius:20px;width:min(94vw,760px);max-height:92vh;overflow-y:auto;padding:20px 22px 16px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
 #albumCard h2{font-family:"Songti SC","STSong","SimSun",serif;font-size:22px;letter-spacing:6px;color:#ffe2ae;text-align:center}
@@ -76,7 +76,7 @@ body.touch #joy,body.touch #actBtn{display:block}
 <div id="scene"></div><div class="tilt" id="tiltTop"></div><div class="tilt" id="tiltBot"></div>
 <svg id="fgRoof" viewBox="0 0 1280 240" preserveAspectRatio="none"><path d="M-40 240 L60 120 L300 60 L520 130 L560 240 Z" fill="#16283f"/><path d="M60 120 L300 60 L520 130 L470 138 L300 82 L110 132 Z" fill="#c9d9ea"/><path d="M700 240 L830 90 L1010 40 L1180 120 L1320 90 L1320 240 Z" fill="#101f33"/><path d="M830 90 L1010 40 L1180 120 L1110 122 L1010 66 L880 104 Z" fill="#b8cce0"/><rect x="250" y="18" width="34" height="52" fill="#0e1c2e"/><rect x="246" y="10" width="42" height="14" fill="#d7e4f2"/></svg>
 <div id="vignette"></div>
-<div id="hud"><h1>西湖雪夜 · 点灯</h1><div id="counts"></div><div id="objective"></div><button id="albumBtn">🔖 集章册（C）</button><button id="musicBtn">🎵 古琴（M）</button></div>
+<div id="hud"><h1>西湖雪夜 · 点灯</h1><div id="counts"></div><div id="objective"></div><button id="albumBtn">🔖 集章册（C）</button><button id="musicBtn">🎵 古琴（M）</button><button id="seasonBtn">❄️ 冬·断桥残雪（T）</button></div>
 <canvas id="minimap" width="264" height="176"></canvas>
 <div id="prompt"></div>
 <div id="dialogue"><div id="dlgName"></div><div id="dlgText"></div><div id="dlgNext">继续 ▾</div></div>
@@ -86,7 +86,7 @@ body.touch #joy,body.touch #actBtn{display:block}
 <div id="joy"><div id="joyKnob"></div></div><button id="actBtn">互动</button>
 <div id="start"><h1>西湖雪夜 · 点灯</h1>
 <p>给外地人做的一个线上逛西湖。雪夜提灯，不走回头路：断桥借伞出发，沿白堤、苏堤点亮十二盏灯，集章、打卡机位，乌龟潭坐一回手摇船。</p>
-<p style="font-size:13px;color:#9fc6d8">WASD / 方向键移动 · E 互动 · C 集章册 · M 古琴开关 · 手机摇杆</p>
+<p style="font-size:13px;color:#9fc6d8">WASD / 方向键移动 · E 互动 · C 集章册 · M 古琴 · T 四季切换 · 手机摇杆</p>
 <button id="startBtn">提灯出发</button></div>
 <div id="album"><div id="albumCard"><h2>集 章 册</h2><div id="albumSub"></div><div id="albumBody"></div><button id="albumClose">合上册子</button></div></div>
 <div id="win"><h1>西湖的夜，亮了</h1><div id="winLamps"></div><p id="winText"></p><button id="shareBtn">复制分享文案</button></div>
@@ -1665,6 +1665,85 @@ function toggleAlbum(force){
 $("albumBtn").addEventListener("click",()=>toggleAlbum());
 $("albumClose").addEventListener("click",()=>toggleAlbum(false));
 $("album").addEventListener("click",e=>{if(e.target.id==="album")toggleAlbum(false)});
+/* ---------- 四季切换 v3.7 ---------- */
+/* 冬雪夜为原版基准（运行时读取当前光影值，源文件与构建版都准）；
+   春桃柳飘花瓣、夏风荷萤火、秋桂雨金粉。T 键 / HUD 按钮循环，
+   天空/雾/灯光/水面/地面/粒子 1.4 秒平滑过渡，不动玩法与碰撞。 */
+const hemiLight=scene.children.find(o=>o.isHemisphereLight);
+const ambLight=scene.children.find(o=>o.isAmbientLight);
+/* sprite 集成层的雪地覆盖面（按已知颜色认领，随季节染色） */
+const seasonOverlays=[];
+scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshLambertMaterial&&o.material.transparent&&
+  (o.material.color.getHex()===0x42586e||o.material.color.getHex()===0x3f566e))seasonOverlays.push(o.material)});
+function seasonSnap(){
+  return {bg:scene.background.getHex(),fog:scene.fog.color.getHex(),fogNear:scene.fog.near,fogFar:scene.fog.far,
+    hemiSky:hemiLight.color.getHex(),hemiGnd:hemiLight.groundColor.getHex(),hemiI:hemiLight.intensity,
+    amb:ambLight.color.getHex(),ambI:ambLight.intensity,moon:moon.color.getHex(),moonI:moon.intensity,
+    exposure:renderer.toneMappingExposure,
+    pColor:snow.material.color.getHex(),pSize:snow.material.size,pOpacity:snow.material.opacity,
+    snowMat:MAT.snow.color.getHex(),pine:MAT.pine.color.getHex(),pineSnow:MAT.pineSnow.color.getHex(),
+    ground:ground.material.color.getHex(),water:water.material.color.getHex(),glint:glints.material.color.getHex(),
+    overlay:seasonOverlays.length?seasonOverlays[0].color.getHex():0x42586e};
+}
+const SEASONS=[
+ {key:"winter",label:"❄️ 冬·断桥残雪",title:"冬 · 断桥残雪",body:"雪夜提灯，断桥边白衣女子借你一把伞。",fall:2.1,sway:.55,vals:null},
+ {key:"spring",label:"🌸 春·苏堤桃柳",title:"春 · 苏堤桃柳",body:"一株桃花一株柳，苏堤春晓，花瓣落在灯影里。",fall:1.05,sway:1.15,vals:{
+   bg:0x0d2233,fog:0x17334c,fogNear:24,fogFar:94,hemiSky:0x93bccc,hemiGnd:0x24382c,hemiI:.56,
+   amb:0x35536e,ambI:.42,moon:0xdcefff,moonI:.6,exposure:1.07,
+   pColor:0xffc7d9,pSize:.24,pOpacity:.82,snowMat:0xcfe3d2,pine:0x26523a,pineSnow:0x37754e,
+   ground:0xb9d9c0,water:0x3f7d8c,glint:0xffe3ee,overlay:0x4a6a5e}},
+ {key:"summer",label:"🪷 夏·曲院风荷",title:"夏 · 曲院风荷",body:"荷风送香，萤火浮在水面上，曲院的夜不热。",fall:.32,sway:.9,vals:{
+   bg:0x0a1f2e,fog:0x12303c,fogNear:22,fogFar:88,hemiSky:0x84b3a9,hemiGnd:0x1d3328,hemiI:.52,
+   amb:0x2a4a52,ambI:.4,moon:0xd2ead9,moonI:.55,exposure:1.05,
+   pColor:0xd8ff9a,pSize:.17,pOpacity:.95,snowMat:0x93c29b,pine:0x1e4d33,pineSnow:0x2f6e47,
+   ground:0xa9d1af,water:0x2f7d7a,glint:0xeaffd8,overlay:0x40665a}},
+ {key:"autumn",label:"🌕 秋·满陇桂雨",title:"秋 · 满陇桂雨",body:"桂子月中落，平湖秋月，满觉陇的香飘到湖边。",fall:1.3,sway:.8,vals:{
+   bg:0x141c33,fog:0x2b2c44,fogNear:24,fogFar:92,hemiSky:0xaaa6cb,hemiGnd:0x33291d,hemiI:.54,
+   amb:0x4c4460,ambI:.42,moon:0xffe8c6,moonI:.63,exposure:1.06,
+   pColor:0xffd34d,pSize:.19,pOpacity:.9,snowMat:0xe6d2a2,pine:0x2c4a34,pineSnow:0x476b45,
+   ground:0xdac59b,water:0x4a6a94,glint:0xffe9bd,overlay:0x5e5a4e}},
+];
+SEASONS[0].vals=seasonSnap(); /* 冬 = 当前原版值 */
+const SEASON={idx:0,fall:SEASONS[0].fall,sway:SEASONS[0].sway,from:null,to:null,t:1};
+const _sc1=new THREE.Color(),_sc2=new THREE.Color();
+function applySeasonVals(v){
+  scene.background.setHex(v.bg);scene.fog.color.setHex(v.fog);
+  scene.fog.near=v.fogNear;scene.fog.far=v.fogFar;
+  hemiLight.color.setHex(v.hemiSky);hemiLight.groundColor.setHex(v.hemiGnd);hemiLight.intensity=v.hemiI;
+  ambLight.color.setHex(v.amb);ambLight.intensity=v.ambI;
+  moon.color.setHex(v.moon);moon.intensity=v.moonI;
+  renderer.toneMappingExposure=v.exposure;
+  snow.material.color.setHex(v.pColor);snow.material.size=v.pSize;snow.material.opacity=v.pOpacity;
+  MAT.snow.color.setHex(v.snowMat);MAT.pine.color.setHex(v.pine);MAT.pineSnow.color.setHex(v.pineSnow);
+  ground.material.color.setHex(v.ground);water.material.color.setHex(v.water);
+  glints.material.color.setHex(v.glint);
+  seasonOverlays.forEach(m=>m.color.setHex(v.overlay));
+}
+function lerpSeasonVals(a,b,k){
+  const out={},COLS=["bg","fog","hemiSky","hemiGnd","amb","moon","pColor","snowMat","pine","pineSnow","ground","water","glint","overlay"];
+  for(const key in b){
+    if(COLS.includes(key)){_sc1.setHex(a[key]);_sc2.setHex(b[key]);out[key]=_sc1.lerp(_sc2,k).getHex()}
+    else out[key]=a[key]+(b[key]-a[key])*k;
+  }
+  return out;
+}
+function cycleSeason(){
+  SEASON.idx=(SEASON.idx+1)%SEASONS.length;
+  const s=SEASONS[SEASON.idx];
+  SEASON.from=seasonSnap();SEASON.to=s.vals;SEASON.t=0;
+  SEASON.fall=s.fall;SEASON.sway=s.sway;
+  $("seasonBtn").textContent=s.label+"（T）";
+  toast(s.title,s.body);
+}
+function updateSeason(dt){
+  if(SEASON.t>=1)return;
+  SEASON.t=Math.min(1,SEASON.t+dt/1.4);
+  const k=SEASON.t*SEASON.t*(3-2*SEASON.t); /* smoothstep */
+  applySeasonVals(lerpSeasonVals(SEASON.from,SEASON.to,k));
+}
+$("seasonBtn").addEventListener("click",()=>cycleSeason());
+window.__SEASON=SEASON;window.__SEASONS=SEASONS;window.__seasonSnap=seasonSnap;window.__cycleSeason=cycleSeason;
+
 let toastTimer=null;
 function toast(title,body){
   $("toastTitle").textContent=title;$("toastBody").textContent=body;
@@ -1763,6 +1842,7 @@ const keys={};let joyVec={x:0,y:0};
 addEventListener("keydown",e=>{
   if(e.key==="c"||e.key==="C"){if(started)toggleAlbum();return}
   if(e.key==="m"||e.key==="M"){toggleMusic();return}
+  if(e.key==="t"||e.key==="T"){cycleSeason();return}
   if(e.key==="Escape"&&albumOpen){toggleAlbum(false);return}
   if(albumOpen)return;
   keys[e.key.toLowerCase()]=true;
@@ -1826,7 +1906,7 @@ const clock=new THREE.Clock();let elapsed=0,busT=0;
 const camTarget=new THREE.Vector3(X(player.x),0,Z(player.y));
 function animate(){
   requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;
+  const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;updateSeason(dt);
   /* 移动 */
   let mx=0,my=0;
   if(started&&!dialogue&&!riding&&!albumOpen){
@@ -1924,7 +2004,7 @@ function animate(){
   /* 飘雪（伞下绕行） */
   const pos=snowGeo.attributes.position.array,cx=camTarget.x,cz=camTarget.z;
   for(let i=0;i<SNOW_N;i++){
-    pos[i*3+1]-=snowVel[i]*dt*2.1;pos[i*3]+=Math.sin(elapsed*1.4+i)*dt*.55;
+    pos[i*3+1]-=snowVel[i]*dt*SEASON.fall;pos[i*3]+=Math.sin(elapsed*1.4+i)*dt*SEASON.sway;
     if(umbrella){const dx=pos[i*3]-X(player.x),dz=pos[i*3+2]-Z(player.y),d=Math.hypot(dx,dz);
       if(d<1.35&&pos[i*3+1]<3.4&&pos[i*3+1]>1.6){pos[i*3]+=dx/(d||1)*dt*3.4;pos[i*3+2]+=dz/(d||1)*dt*3.4}}
     if(pos[i*3+1]<0){pos[i*3]=cx+rr(-58,58);pos[i*3+1]=rr(24,34);pos[i*3+2]=cz+rr(-42,42)}
