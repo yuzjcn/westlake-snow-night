@@ -187,7 +187,7 @@ const NPCS = [
 ];
 
 
-/* ---------- 十二处地标（可驻足对话，集齐故事） ---------- */
+/* ---------- 十五处地标（可驻足对话，集齐故事） ---------- */
 const LANDMARKS = [
   { name: "岳王庙", x: 755, y: 285, kind: "temple", label: "岳王庙", met: false,
     lines: ["岳王庙供的是岳飞。庙里那副对联写得硬气：「青山有幸埋忠骨，白铁无辜铸佞臣。」",
@@ -236,6 +236,18 @@ const LANDMARKS = [
     lines: ["太子湾在南屏山麓。相传南宋庄文、景献两位太子葬在这里，山湾因此得名。",
             "如今这里是杭州人春天必去的地方：郁金香开成海，樱花落如雨，大草坪上全是野餐垫。",
             "雪夜的太子湾空无一人，草坪盖着雪，像一张没写字的信纸，等春天来落笔。"] },
+  { name: "灵隐寺 · 飞来峰", x: 280, y: 380, kind: "temple", label: "灵隐寺", met: false,
+    lines: ["灵隐寺在西湖西北的山里，东晋咸和元年（326年）印度僧人慧理建寺，说这里「仙灵所隐」，一住就是一千六百多年。",
+            "寺前飞来峰，传说从印度灵鹫山飞来，崖壁上刻满历代佛像。济公当年就在灵隐出家，疯疯癫癫，却最懂人间疾苦。",
+            "1314路公交的终点就在这里。雪夜钟声不响，山门灯还亮着，像给夜归人留的一句话。"] },
+  { name: "龙井村", x: 420, y: 1280, kind: "stele", label: "龙井村", met: false,
+    lines: ["龙井村在西湖西南的群山里，西湖龙井就产在这一带：狮峰、龙井、云栖、虎跑、梅家坞，老杭州人念得像顺口溜。",
+            "传说乾隆下江南，在狮峰胡公庙前封了十八棵茶树为「御茶」。明前茶清明前采，一芽一叶，贵得像金子。",
+            "雪盖茶园，茶树在雪下睡着。等春天第一场雨，整个村子都会醒过来炒茶。"] },
+  { name: "万松书院", x: 1840, y: 1410, kind: "temple", label: "万松书院", met: false,
+    lines: ["万松书院在凤凰山万松岭上，明弘治十一年（1498年）由报恩寺改建，王阳明曾在这里讲学，是明清杭州最有名的书院。",
+            "传说梁山伯与祝英台就在这里同窗三载，「促膝并肩两无猜」。书院读圣贤书，也藏着一个爱情故事。",
+            "雪落万松，松针上的雪比书页还白。今夜没人读书，只有灯陪着满山松树。"] },
 ];
 
 
@@ -1150,9 +1162,11 @@ pagoda(1265,1460,5,7.5,2.5);              // 雷峰塔
 pagoda(1660,285,7,3.1,1.7,true);         // 保俶塔
 temple(755,240,9,"岳王庙"); temple(1965,1200,8.4,"钱王祠");
 temple(1385,1465,7.6,"净慈寺");          // 南屏晚钟钟楼
+temple(280,335,8.6,"灵隐寺"); temple(1840,1365,8,"万松书院");
 pavilion(1280,745,1.15);                 // 湖心亭
 pavilion(1080,745,.8);                   // 阮公墩亭
 pavilion(745,390,.95);                   // 曲院风荷亭
+pavilion(420,1238,.85);                  // 龙井村茶亭
 archBridge(1855,460,11,-.12,3);          // 断桥
 archBridge(1730,1285,8.5,.5,2.4);        // 长桥
 [[895,480],[880,650],[888,820],[875,980],[885,1120],[905,1240]].forEach(p=>archBridge(p[0],p[1],5.4,Math.PI/2,2.2)); // 苏堤六桥
@@ -1630,7 +1644,7 @@ const stampSnd=()=>{noiseBurst(.07,.16,320);tone(180,.22,"triangle",.24);tone(66
 const shutter=()=>{tone(2400,.05,"square",.08);tone(1800,.07,"square",.08,.07)};
 function stampTotal(){return litCount+landmarkCount+STAMPS.filter(s=>s.got).length}
 function updateHUD(){
-  $("counts").textContent=`🏮 十二灯 ${litCount}/12 · 集章 ${stampTotal()}/28 · 📷 机位 ${photoCount}/8 · 地标 ${landmarkCount}/12`;
+  $("counts").textContent=`🏮 十二灯 ${litCount}/12 · 集章 ${stampTotal()}/31 · 📷 机位 ${photoCount}/8 · 地标 ${landmarkCount}/15`;
   const next=ROUTE.map(n=>SPOTS.find(s=>s.name===n)).find(s=>!s.lit);
   $("objective").textContent=won?"十二灯全亮，西湖的夜是你的了。":
     (litCount>=12?(umbrella?"十二灯全亮！回断桥把伞还给白衣女子。":"十二灯全亮！"):
@@ -1647,7 +1661,7 @@ function sealCell(name,got,hint,i,mask){
     (hint?`<div class="stampHint">${hint}</div>`:"")+`</div>`;
 }
 function renderAlbum(){
-  $("albumSub").textContent=`已集 ${stampTotal()} / 28 · 十二灯 ${litCount}/12 · 地标 ${landmarkCount}/12 · 隐藏 ${STAMPS.filter(x=>x.got).length}/4`;
+  $("albumSub").textContent=`已集 ${stampTotal()} / 31 · 十二灯 ${litCount}/12 · 地标 ${landmarkCount}/15 · 隐藏 ${STAMPS.filter(x=>x.got).length}/4`;
   let h=`<div class="albumSec"><h3>十 二 灯</h3><div class="albumGrid">`;
   SPOTS.forEach((sp,i)=>{h+=sealCell(sp.name,sp.lit,sp.lit?sp.line:"还没点亮",i)});
   h+=`</div></div><div class="albumSec"><h3>地 标 故 事</h3><div class="albumGrid">`;
@@ -1821,14 +1835,14 @@ function winGame(){
   if(won)return;won=true;updateHUD();
   const secs=Math.floor((performance.now()-startTime.t)/1000);
   $("winLamps").textContent="🏮".repeat(12);
-  $("winText").textContent=`用时 ${fmtTime(secs)}，集章 ${stampTotal()}/28，打卡机位 ${photoCount}/8${umbrellaReturned?"，还在断桥借了一把伞，又还了回去":""}。给外地人做的一个线上逛西湖——没来过杭州的人，今晚先在线上逛一圈。`;
+  $("winText").textContent=`用时 ${fmtTime(secs)}，集章 ${stampTotal()}/31，打卡机位 ${photoCount}/8${umbrellaReturned?"，还在断桥借了一把伞，又还了回去":""}。给外地人做的一个线上逛西湖——没来过杭州的人，今晚先在线上逛一圈。`;
   $("win").style.display="flex";
   [523,587,659,784,880,1046].forEach((f,i)=>tone(f,1.2,"sine",.14,i*.16,.7));
   SPOTS.forEach((s,i)=>setTimeout(()=>{burst(s.x,s.y,i%2?0xffd98f:0xff9db4);shockwave(s.x,s.y,0xffd98f,6)},i*190));
   FX.trauma=Math.min(1,FX.trauma+.35);
 }
 $("shareBtn").addEventListener("click",()=>{
-  const txt=`我在《西湖雪夜·点灯》里点亮了西湖十二盏灯，集章 ${stampTotal()}/28，打卡机位 ${photoCount}/8。给外地人做的一个线上逛西湖，点开就能玩：https://yuzjcn.itch.io/westlake-snow-night`;
+  const txt=`我在《西湖雪夜·点灯》里点亮了西湖十二盏灯，集章 ${stampTotal()}/31，打卡机位 ${photoCount}/8。给外地人做的一个线上逛西湖，点开就能玩：https://yuzjcn.itch.io/westlake-snow-night`;
   navigator.clipboard&&navigator.clipboard.writeText(txt);
   $("shareBtn").textContent="已复制 ✓";
 });
