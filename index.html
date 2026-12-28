@@ -187,7 +187,7 @@ const NPCS = [
 ];
 
 
-/* ---------- 十五处地标（可驻足对话，集齐故事） ---------- */
+/* ---------- 十八处地标（可驻足对话，集齐故事） ---------- */
 const LANDMARKS = [
   { name: "岳王庙", x: 755, y: 285, kind: "temple", label: "岳王庙", met: false,
     lines: ["岳王庙供的是岳飞。庙里那副对联写得硬气：「青山有幸埋忠骨，白铁无辜铸佞臣。」",
@@ -248,6 +248,18 @@ const LANDMARKS = [
     lines: ["万松书院在凤凰山万松岭上，明弘治十一年（1498年）由报恩寺改建，王阳明曾在这里讲学，是明清杭州最有名的书院。",
             "传说梁山伯与祝英台就在这里同窗三载，「促膝并肩两无猜」。书院读圣贤书，也藏着一个爱情故事。",
             "雪落万松，松针上的雪比书页还白。今夜没人读书，只有灯陪着满山松树。"] },
+  { name: "楼外楼 · 西湖醋鱼", x: 1225, y: 490, kind: "stele", label: "楼外楼", met: false,
+    lines: ["楼外楼在孤山脚下，清道光二十八年（1848年）开张，名字取自林升的诗：「山外青山楼外楼，西湖歌舞几时休。」",
+            "镇店的是西湖醋鱼和宋嫂鱼羹。醋鱼用西湖草鱼，饿养几日去泥腥，旺火速成，浇一层糖醋芡，酸甜里透着蟹味——老杭州人说，吃的是个火候。",
+            "雪夜楼里灯火暖，窗外孤山梅影。来西湖不吃一口醋鱼，总像少走了半圈。"] },
+  { name: "知味观 · 猫耳朵", x: 2120, y: 760, kind: "stele", label: "知味观", met: false,
+    lines: ["知味观1913年由孙翼斋创办，在湖滨仁和路。招牌话是「欲知我味，观料便知」，一听就是老字号的底气。",
+            "一楼小吃部最热闹：鲜肉小笼、猫耳朵、定胜糕、条头糕。猫耳朵是面瓣捻成小猫耳形，和火腿、干贝、笋丁同煮，一碗下肚，浑身暖和。",
+            "雪夜逛完湖滨，进来喝碗热汤。杭州人的幸福，有一半在点心窗口排队。"] },
+  { name: "奎元馆 · 片儿川", x: 2210, y: 620, kind: "stele", label: "奎元馆", met: false,
+    lines: ["奎元馆清同治六年（1867年）创办，在解放路，号称「江南面王」。杭州人吃面，绕不开这一家。",
+            "招牌片儿川：雪菜、冬笋片、瘦肉片现炒作浇头，「川」是汆的意思。汤清味鲜，面要筋道；再讲究些，就点虾爆鳝面，鳝片爆脆、虾仁鲜嫩。",
+            "雪夜来一碗片儿川，热气糊住眼镜。西湖的诗意在湖上，杭州的烟火气在面碗里。"] },
 ];
 
 
@@ -1521,6 +1533,10 @@ function burst(x,y,color=0xffc46b){
   const pts=new THREE.Points(geo,new THREE.PointsMaterial({color,size:.19,transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}));
   scene.add(pts);bursts.push({pts,vel,life:0});
 }
+/* v3.9 美食地标建筑（孤山楼外楼/湖滨知味观/解放路奎元馆） */
+house(1225,468,{sign:"楼外楼",kind:"wine_house",h:7.2});
+house(2120,736,{sign:"知味观",kind:"teahouse",h:7});
+house(2210,596,{sign:"奎元馆",kind:"teahouse",h:7});
 /* ---------- 玩法 ---------- */
 let started=false,litCount=0,landmarkCount=0,photoCount=0,umbrella=false,umbrellaReturned=false,riding=null,won=false;
 const startTime={t:0};
@@ -1644,7 +1660,7 @@ const stampSnd=()=>{noiseBurst(.07,.16,320);tone(180,.22,"triangle",.24);tone(66
 const shutter=()=>{tone(2400,.05,"square",.08);tone(1800,.07,"square",.08,.07)};
 function stampTotal(){return litCount+landmarkCount+STAMPS.filter(s=>s.got).length}
 function updateHUD(){
-  $("counts").textContent=`🏮 十二灯 ${litCount}/12 · 集章 ${stampTotal()}/31 · 📷 机位 ${photoCount}/8 · 地标 ${landmarkCount}/15`;
+  $("counts").textContent=`🏮 十二灯 ${litCount}/12 · 集章 ${stampTotal()}/34 · 📷 机位 ${photoCount}/8 · 地标 ${landmarkCount}/18`;
   const next=ROUTE.map(n=>SPOTS.find(s=>s.name===n)).find(s=>!s.lit);
   $("objective").textContent=won?"十二灯全亮，西湖的夜是你的了。":
     (litCount>=12?(umbrella?"十二灯全亮！回断桥把伞还给白衣女子。":"十二灯全亮！"):
@@ -1661,7 +1677,7 @@ function sealCell(name,got,hint,i,mask){
     (hint?`<div class="stampHint">${hint}</div>`:"")+`</div>`;
 }
 function renderAlbum(){
-  $("albumSub").textContent=`已集 ${stampTotal()} / 31 · 十二灯 ${litCount}/12 · 地标 ${landmarkCount}/15 · 隐藏 ${STAMPS.filter(x=>x.got).length}/4`;
+  $("albumSub").textContent=`已集 ${stampTotal()} / 34 · 十二灯 ${litCount}/12 · 地标 ${landmarkCount}/18 · 隐藏 ${STAMPS.filter(x=>x.got).length}/4`;
   let h=`<div class="albumSec"><h3>十 二 灯</h3><div class="albumGrid">`;
   SPOTS.forEach((sp,i)=>{h+=sealCell(sp.name,sp.lit,sp.lit?sp.line:"还没点亮",i)});
   h+=`</div></div><div class="albumSec"><h3>地 标 故 事</h3><div class="albumGrid">`;
@@ -1835,14 +1851,14 @@ function winGame(){
   if(won)return;won=true;updateHUD();
   const secs=Math.floor((performance.now()-startTime.t)/1000);
   $("winLamps").textContent="🏮".repeat(12);
-  $("winText").textContent=`用时 ${fmtTime(secs)}，集章 ${stampTotal()}/31，打卡机位 ${photoCount}/8${umbrellaReturned?"，还在断桥借了一把伞，又还了回去":""}。给外地人做的一个线上逛西湖——没来过杭州的人，今晚先在线上逛一圈。`;
+  $("winText").textContent=`用时 ${fmtTime(secs)}，集章 ${stampTotal()}/34，打卡机位 ${photoCount}/8${umbrellaReturned?"，还在断桥借了一把伞，又还了回去":""}。给外地人做的一个线上逛西湖——没来过杭州的人，今晚先在线上逛一圈。`;
   $("win").style.display="flex";
   [523,587,659,784,880,1046].forEach((f,i)=>tone(f,1.2,"sine",.14,i*.16,.7));
   SPOTS.forEach((s,i)=>setTimeout(()=>{burst(s.x,s.y,i%2?0xffd98f:0xff9db4);shockwave(s.x,s.y,0xffd98f,6)},i*190));
   FX.trauma=Math.min(1,FX.trauma+.35);
 }
 $("shareBtn").addEventListener("click",()=>{
-  const txt=`我在《西湖雪夜·点灯》里点亮了西湖十二盏灯，集章 ${stampTotal()}/31，打卡机位 ${photoCount}/8。给外地人做的一个线上逛西湖，点开就能玩：https://yuzjcn.itch.io/westlake-snow-night`;
+  const txt=`我在《西湖雪夜·点灯》里点亮了西湖十二盏灯，集章 ${stampTotal()}/34，打卡机位 ${photoCount}/8。给外地人做的一个线上逛西湖，点开就能玩：https://yuzjcn.itch.io/westlake-snow-night`;
   navigator.clipboard&&navigator.clipboard.writeText(txt);
   $("shareBtn").textContent="已复制 ✓";
 });
