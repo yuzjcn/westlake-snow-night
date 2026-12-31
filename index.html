@@ -265,6 +265,18 @@ const LANDMARKS = [
     lines: ["奎元馆清同治六年（1867年）创办，在解放路，号称「江南面王」。杭州人吃面，绕不开这一家。",
             "招牌片儿川：雪菜、冬笋片、瘦肉片现炒作浇头，「川」是汆的意思。汤清味鲜，面要筋道；再讲究些，就点虾爆鳝面，鳝片爆脆、虾仁鲜嫩。",
             "雪夜来一碗片儿川，热气糊住眼镜。西湖的诗意在湖上，杭州的烟火气在面碗里。"] },
+  { name: "茅家埠", x: 560, y: 640, kind: "stele", label: "茅家埠", met: false,
+    lines: ["茅家埠在杨公堤西边，因水边茅草丛生得名。断桥人挤人的时候，懂西湖的人都往这儿躲。",
+            "从前这里是水陆中转的埠头，去灵隐、天竺上香的人在此下船歇脚，香客、茶客、船家挤满一村。丝绸大王都锦生的故居也藏在村里。",
+            "雪夜茅草披白，卧龙桥下水声细。西湖的热闹在东边，清静留给了西边。"] },
+  { name: "杨公堤 · 隐秀桥", x: 680, y: 800, kind: "stele", label: "杨公堤", met: false,
+    lines: ["杨公堤是明代杭州知府杨孟瑛疏浚西湖时，用挖出的葑泥筑的长堤，百姓感念他，就叫杨公堤。",
+            "堤上六桥：环璧、流金、卧龙、隐秀、景行、浚源。苏堤六桥看烟柳，杨公堤六桥藏在山水之间，桥桥通向小众秘境。",
+            "雪夜走杨公堤，一边是湖光，一边是山影。白居易、苏东坡、杨孟瑛，三条堤，三位治湖的人。"] },
+  { name: "曲院 · 金鱼缸", x: 720, y: 460, kind: "stele", label: "金鱼缸", met: false,
+    lines: ["曲院风荷的荷池边，藏着杭州人私藏的机位——金鱼缸。透过玻璃缸看残荷与红鱼，夏日出片，雪夜也别有味道。",
+            "曲院原是南宋官家酿酒作坊，荷香混酒香，康熙南巡时亲题「曲院风荷」四字。酒坊没了，荷香留了八百年。",
+            "雪落残荷，缸中红鱼慢慢游。提灯的人站在缸边，也成了别人镜头里的一景。"] },
 ];
 
 
@@ -1542,6 +1554,10 @@ function burst(x,y,color=0xffc46b){
 house(1225,468,{sign:"楼外楼",kind:"wine_house",h:7.2});
 house(2120,736,{sign:"知味观",kind:"teahouse",h:7});
 house(2210,596,{sign:"奎元馆",kind:"teahouse",h:7});
+/* v3.12 更多西湖内容建筑（茅家埠茶舍/曲院金鱼缸边亭/杨公堤石灯笼） */
+house(560,612,{sign:"茅家埠",kind:"teahouse",h:6.4});
+pavilion(720,432,.8);
+stoneLantern(655,825);
 /* ---------- 玩法 ---------- */
 let started=false,litCount=0,landmarkCount=0,photoCount=0,umbrella=false,umbrellaReturned=false,riding=null,won=false;
 const startTime={t:0};
@@ -1666,7 +1682,7 @@ const stampSnd=()=>{noiseBurst(.07,.16,320);tone(180,.22,"triangle",.24);tone(66
 const shutter=()=>{tone(2400,.05,"square",.08);tone(1800,.07,"square",.08,.07)};
 function stampTotal(){return litCount+landmarkCount+STAMPS.filter(s=>s.got).length}
 function updateHUD(){
-  $("counts").textContent=`🏮 十二灯 ${litCount}/12 · 集章 ${stampTotal()}/34 · 📷 机位 ${photoCount}/8 · 地标 ${landmarkCount}/18`;
+  $("counts").textContent=`🏮 十二灯 ${litCount}/12 · 集章 ${stampTotal()}/37 · 📷 机位 ${photoCount}/8 · 地标 ${landmarkCount}/21`;
   const next=ROUTE.map(n=>SPOTS.find(s=>s.name===n)).find(s=>!s.lit);
   $("objective").textContent=won?"十二灯全亮，西湖的夜是你的了。":
     (litCount>=12?(umbrella?"十二灯全亮！回断桥把伞还给白衣女子。":"十二灯全亮！"):
@@ -1684,7 +1700,7 @@ function sealCell(name,got,hint,i,mask){
     (hint?`<div class="stampHint">${hint}</div>`:"")+`</div>`;
 }
 function renderAlbum(){
-  $("albumSub").textContent=`已集 ${stampTotal()} / 34 · 十二灯 ${litCount}/12 · 地标 ${landmarkCount}/18 · 隐藏 ${STAMPS.filter(x=>x.got).length}/4`;
+  $("albumSub").textContent=`已集 ${stampTotal()} / 37 · 十二灯 ${litCount}/12 · 地标 ${landmarkCount}/21 · 隐藏 ${STAMPS.filter(x=>x.got).length}/4`;
   let h=`<div class="albumSec"><h3>十 二 灯</h3><div class="albumGrid">`;
   SPOTS.forEach((sp,i)=>{h+=sealCell(sp.name,sp.lit,sp.lit?sp.line:"还没点亮",i)});
   h+=`</div></div><div class="albumSec"><h3>地 标 故 事</h3><div class="albumGrid">`;
@@ -1830,9 +1846,9 @@ function loadSave(){
   if(d.music===false)toggleMusic(false);
   hasSave=stampTotal()>0||photoCount>0||umbrella||won;
   if(hasSave){
-    $("startBtn").textContent=(won?"再逛一圈":"继续上次")+" · 集章 "+stampTotal()+"/34";
+    $("startBtn").textContent=(won?"再逛一圈":"继续上次")+" · 集章 "+stampTotal()+"/37";
     const note=$("saveNote");
-    note.textContent="上次逛到：十二灯 "+litCount+"/12 · 地标 "+landmarkCount+"/18 · 机位 "+photoCount+"/8 · 用时 "+fmtTime(savedElapsed)+"，进度已自动保存。";
+    note.textContent="上次逛到：十二灯 "+litCount+"/12 · 地标 "+landmarkCount+"/21 · 机位 "+photoCount+"/8 · 用时 "+fmtTime(savedElapsed)+"，进度已自动保存。";
     note.style.display="block";$("resetBtn").style.display="inline-block";
   }
 }
@@ -1923,14 +1939,14 @@ function winGame(){
   if(won)return;won=true;updateHUD();
   const secs=Math.floor((performance.now()-startTime.t)/1000);
   $("winLamps").textContent="🏮".repeat(12);
-  $("winText").textContent=`用时 ${fmtTime(secs)}，集章 ${stampTotal()}/34，打卡机位 ${photoCount}/8${umbrellaReturned?"，还在断桥借了一把伞，又还了回去":""}。给外地人做的一个线上逛西湖——没来过杭州的人，今晚先在线上逛一圈。`;
+  $("winText").textContent=`用时 ${fmtTime(secs)}，集章 ${stampTotal()}/37，打卡机位 ${photoCount}/8${umbrellaReturned?"，还在断桥借了一把伞，又还了回去":""}。给外地人做的一个线上逛西湖——没来过杭州的人，今晚先在线上逛一圈。`;
   $("win").style.display="flex";
   [523,587,659,784,880,1046].forEach((f,i)=>tone(f,1.2,"sine",.14,i*.16,.7));
   SPOTS.forEach((s,i)=>setTimeout(()=>{burst(s.x,s.y,i%2?0xffd98f:0xff9db4);shockwave(s.x,s.y,0xffd98f,6)},i*190));
   FX.trauma=Math.min(1,FX.trauma+.35);
 }
 $("shareBtn").addEventListener("click",()=>{
-  const txt=`我在《西湖雪夜·点灯》里点亮了西湖十二盏灯，集章 ${stampTotal()}/34，打卡机位 ${photoCount}/8。给外地人做的一个线上逛西湖，点开就能玩：https://yuzjcn.itch.io/westlake-snow-night`;
+  const txt=`我在《西湖雪夜·点灯》里点亮了西湖十二盏灯，集章 ${stampTotal()}/37，打卡机位 ${photoCount}/8。给外地人做的一个线上逛西湖，点开就能玩：https://yuzjcn.itch.io/westlake-snow-night`;
   navigator.clipboard&&navigator.clipboard.writeText(txt);
   $("shareBtn").textContent="已复制 ✓";
 });
@@ -1962,7 +1978,7 @@ function makePoster(){
   g.fillStyle="#cfe2f5";g.font=`40px ${serif}`;g.fillText("西 湖 的 夜 ， 亮 了",W/2-30,262);
   const secs=Math.max(0,Math.floor((performance.now()-startTime.t)/1000));
   g.fillStyle="#ffd98f";g.font=`700 40px ${serif}`;
-  g.fillText(`集章 ${stampTotal()}/34　地标 ${landmarkCount}/18　机位 ${photoCount}/8　用时 ${fmtTime(secs)}`,W/2,985);
+  g.fillText(`集章 ${stampTotal()}/37　地标 ${landmarkCount}/21　机位 ${photoCount}/8　用时 ${fmtTime(secs)}`,W/2,985);
   g.font=`38px ${serif}`;
   SPOTS.forEach((s,i)=>{
     const x=210+(i%3)*330,y=1075+Math.floor(i/3)*62;
@@ -1973,7 +1989,7 @@ function makePoster(){
   g.fillStyle="#c62f45";g.beginPath();g.roundRect(-72,-72,144,144,16);g.fill();
   g.strokeStyle="rgba(255,205,215,.8)";g.lineWidth=3;g.stroke();
   g.fillStyle="#ffe9ec";g.font=`700 44px ${serif}`;
-  g.fillText("集章",0,-8);g.fillText(`${stampTotal()}/34`,0,46);g.restore();
+  g.fillText("集章",0,-8);g.fillText(`${stampTotal()}/37`,0,46);g.restore();
   g.fillStyle="#cfe2f5";g.font=`36px ${serif}`;
   g.fillText("给外地人做的一个线上逛西湖",W/2,1352);
   g.fillStyle="#9fc6d8";g.font="32px monospace";
@@ -2041,7 +2057,7 @@ $("startBtn").addEventListener("click",()=>{
   started=true;startTime.t=performance.now()-savedElapsed*1000;
   AC=new (window.AudioContext||window.webkitAudioContext)();audioInit();if(MUSIC.on)musicStart();FX.intro=0.0001;
   $("start").style.display="none";updateHUD();
-  if(hasSave)toast("接着逛","上次的灯还亮着，集章 "+stampTotal()+"/34，顺着环线继续。");
+  if(hasSave)toast("接着逛","上次的灯还亮着，集章 "+stampTotal()+"/37，顺着环线继续。");
   else toast("断桥借伞","先去桥头找白衣女子借伞，再沿不走回头路环线点灯。");
 });
 /* 小地图 */
